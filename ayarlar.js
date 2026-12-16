@@ -24,8 +24,8 @@ window.SALON = {
     instagram: "deryacordukbeauty_izmir",
     adres: "Zeytinalanı Mah., Urla / İzmir",
     adresTarifi: "Urla'dan Güzelbahçe yönüne giderken yol üzerinde",
-    // Google Haritalar'da salonu bulup "Paylaş" bağlantısını buraya yapıştırın
-    haritaLinki: "https://www.google.com/maps/search/?api=1&query=Zeytinalan%C4%B1+Urla+%C4%B0zmir"
+    // Salonun pini (38.369911, 26.839639). Google Haritalar "Paylaş" bağlantısı.
+    haritaLinki: "https://maps.app.goo.gl/1uZE2ZW8V5BvtRhb9"
   },
 
   // 0 = Pazar, 1 = Pazartesi ... 6 = Cumartesi. null = kapalı.
