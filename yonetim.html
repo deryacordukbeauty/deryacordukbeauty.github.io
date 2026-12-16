@@ -45,6 +45,7 @@
     .r-islem button, .r-islem a { flex: 1 1 auto; padding: .6rem .7rem; font: 600 .74rem var(--govde); letter-spacing: .06em; text-transform: uppercase; border-radius: var(--r); border: 1px solid var(--zeytin); background: #fff; color: var(--zeytin); cursor: pointer; text-align: center; text-decoration: none; }
     .r-islem .ana { background: var(--zeytin); color: var(--fildisi); }
     .r-islem .tehlike { border-color: #B44; color: #B44; }
+    .r-islem .ana-ikincil { background: #1F7A4D; border-color: #1F7A4D; color: #fff; }
     .bos-kutu { text-align: center; color: var(--gri); padding: 2.5rem 1rem; border: 1px dashed var(--cizgi); border-radius: var(--r); }
     .y-form { background: #fff; border: 1px solid var(--cizgi); padding: 1.4rem; }
     .giris-kutu { max-width: 380px; margin: 12vh auto 0; background: #fff; border: 1px solid var(--cizgi); border-top: 3px solid var(--altin); padding: 2rem; }
@@ -52,6 +53,15 @@
     .bildirim { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--metin); color: var(--fildisi); padding: .8rem 1.2rem; border-radius: 40px; font-size: .88rem; z-index: 50; max-width: 92vw; }
     .uyari { background: #FFF4D6; border: 1px solid #E8D28F; padding: .8rem 1rem; font-size: .88rem; margin-bottom: 1rem; border-radius: var(--r); }
     .yukleniyor { opacity: .5; pointer-events: none; }
+    .y-sekmeler .sekme { padding: .65rem .3rem; font-size: .82rem; white-space: nowrap; }
+    .r-hatir { font-size: .8rem; color: #5E8C4E; font-weight: 600; margin: .3rem 0 0; }
+    .gecmis { margin-top: .7rem; background: var(--fildisi); border-radius: var(--r); padding: .7rem .8rem; font-size: .85rem; }
+    .gecmis b { color: var(--zeytin); }
+    .gecmis ul { list-style: none; padding: 0; margin: .4rem 0 0; }
+    .gecmis li { padding: .3rem 0; border-top: 1px solid var(--cizgi); display: flex; justify-content: space-between; gap: .5rem; }
+    .gecmis li span:last-child { color: var(--gri); white-space: nowrap; }
+    .musteri-ipucu { font-size: .85rem; background: #EEF4E9; border-radius: var(--r); padding: .55rem .7rem; margin: -.6rem 0 1.1rem; }
+    .musteri-ipucu:empty { display: none; }
   </style>
 </head>
 <body>
@@ -84,6 +94,7 @@
     <div class="y-sekmeler" role="tablist">
       <button class="sekme" data-sekme="bekleyen" type="button">Talepler<span class="rozet" id="bekleyenSayi">0</span></button>
       <button class="sekme" data-sekme="takvim" type="button">Takvim</button>
+      <button class="sekme" data-sekme="yarin" type="button">Hatırlat<span class="rozet" id="yarinSayi" hidden>0</span></button>
       <button class="sekme" data-sekme="yeni" type="button">+ Yeni</button>
     </div>
 
@@ -102,6 +113,13 @@
       <h2 class="gun-baslik" id="gunBaslik"></h2>
       <div class="ozet-satir" id="gunOzet"></div>
       <div id="gunListe"></div>
+    </section>
+
+    <section data-bolum="yarin" hidden>
+      <h2 class="gun-baslik" id="yarinBaslik">Hatırlatmalar</h2>
+      <p class="kucuk-not">Sıradaki iş gününün onaylı randevuları. "Hatırlat" düğmesi hazır WhatsApp mesajını açar, gönderdiğiniz müşteri işaretlenir.</p>
+      <div class="ozet-satir" id="yarinOzet"></div>
+      <div id="yarinListe"></div>
     </section>
 
     <section data-bolum="yeni" hidden>
@@ -136,6 +154,7 @@
             <input id="yTel" type="tel" inputmode="tel" placeholder="05XX XXX XX XX">
           </div>
         </div>
+        <p class="musteri-ipucu" id="musteriIpucu"></p>
         <div class="alan-cift">
           <div class="alan">
             <label for="yKaynak">Nereden geldi</label>

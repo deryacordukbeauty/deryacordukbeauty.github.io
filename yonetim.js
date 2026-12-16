@@ -74,6 +74,7 @@
     if (ad === "takvim") gunYukle();
     if (ad === "bekleyen") bekleyenYukle();
     if (ad === "yeni") yeniSaatler();
+    if (ad === "yarin") yarinYukle();
   }
   document.querySelectorAll("[data-sekme]").forEach(function (s) { s.onclick = function () { sekme(s.dataset.sekme); }; });
   $("yenileBtn").onclick = function () {
@@ -85,6 +86,7 @@
   function panelAc() {
     $("girisEkrani").hidden = true; $("panel").hidden = false;
     sekme("bekleyen");
+    yarinYukle(true);
   }
 
   // ---- Randevu kartı ----
@@ -104,12 +106,14 @@
     d.appendChild(document.createTextNode(r.kaynak + (r.personel ? " · " + r.personel : "")));
     k.appendChild(d);
     if (r.not) k.appendChild(el("p", "r-not", r.not));
+    if (r.hatirlatma) k.appendChild(el("p", "r-hatir", "Hatırlatıldı: " + tarihSaatYaz(r.hatirlatma)));
 
     var is = el("div", "r-islem");
     function dugme(yazi, sinif, fn) { var b = el("button", sinif, yazi); b.type = "button"; b.onclick = fn; is.appendChild(b); }
-    function waDugme(yazi, mesaj) {
+    function waDugme(yazi, mesaj, sinif, tiklaninca) {
       var n = waNumara(r.telefon); if (!n) return;
-      var a = el("a", null, yazi); a.href = "https://wa.me/" + n + "?text=" + encodeURIComponent(mesaj); a.target = "_blank"; a.rel = "noopener";
+      var a = el("a", sinif, yazi); a.href = "https://wa.me/" + n + "?text=" + encodeURIComponent(mesaj); a.target = "_blank"; a.rel = "noopener";
+      if (tiklaninca) a.addEventListener("click", tiklaninca);
       is.appendChild(a);
     }
     var onayMesaj = "Merhaba " + r.ad + ", randevunuz onaylanmıştır.\n\n" + tarihYaz(r.tarih) + ", saat " + r.saat + "\n" + r.hizmet +
@@ -125,12 +129,98 @@
       dugme("Geldi", "ana", function () { durum(r, "Geldi", k); });
       dugme("Gelmedi", "", function () { durum(r, "Gelmedi", k); });
       dugme("İptal", "tehlike", function () { if (confirm("Randevu iptal edilsin mi?")) durum(r, "İptal", k); });
-      waDugme("Hatırlat", "Merhaba " + r.ad + ", " + tarihYaz(r.tarih) + " saat " + r.saat + " " + r.hizmet + " randevunuzu hatırlatmak isteriz. Katılımınızı teyit edebilir misiniz?");
+      waDugme(r.hatirlatma ? "Tekrar hatırlat" : "Hatırlat",
+        "Merhaba " + r.ad + ", " + tarihYaz(r.tarih) + " saat " + r.saat + " " + r.hizmet +
+        " randevunuzu hatırlatmak isteriz. Katılımınızı teyit edebilir misiniz?\n\nDerya Çördük Güzellik Merkezi, Zeytinalanı, Urla\n" + S.iletisim.haritaLinki,
+        r.hatirlatma ? "" : "ana-ikincil", function () { hatirlatildi(r, k); });
     } else {
       dugme("Geri al", "", function () { durum(r, r.kaynak === "Web sitesi" && r.durum === "İptal" ? "Talep" : "Onaylandı", k); });
     }
+    if (r.telefon && telAnahtar(r.telefon).length === 10) {
+      dugme("Geçmiş", "", function () {
+        var acik = k.querySelector(".gecmis");
+        if (acik) { acik.remove(); return; }
+        var g = el("div", "gecmis", "Yükleniyor..."); k.appendChild(g);
+        musteriGetir(r.telefon).then(function (liste) { gecmisCiz(g, liste); })
+          .catch(function (h) { g.textContent = h.message || "Geçmiş alınamadı."; });
+      });
+    }
     k.appendChild(is);
     return k;
+  }
+
+  // ---- Müşteri geçmişi ----
+  function telAnahtar(t) { return String(t || "").replace(/\D/g, "").slice(-10); }
+  function musteriGetir(tel) {
+    return api({ islem: "musteri", telefon: tel }).then(function (v) { if (!v.ok) throw new Error(v.hata); return v.randevular; });
+  }
+  function sayac(liste) {
+    var s = { geldi: 0, gelmedi: 0, iptal: 0, hizmet: {} };
+    liste.forEach(function (r) {
+      if (r.durum === "Geldi") { s.geldi++; s.hizmet[r.hizmet] = (s.hizmet[r.hizmet] || 0) + 1; }
+      if (r.durum === "Gelmedi") s.gelmedi++;
+      if (r.durum === "İptal") s.iptal++;
+    });
+    return s;
+  }
+  function gecmisCiz(kutu, liste) {
+    kutu.innerHTML = "";
+    var s = sayac(liste);
+    var ozet = el("p", null); ozet.style.margin = "0";
+    ozet.appendChild(el("b", null, liste.length + " kayıt"));
+    ozet.appendChild(document.createTextNode(": " + s.geldi + " geldi, " + s.gelmedi + " gelmedi, " + s.iptal + " iptal"));
+    kutu.appendChild(ozet);
+    Object.keys(s.hizmet).forEach(function (h) {
+      kutu.appendChild(el("p", null, h + ": " + s.hizmet[h] + " seans tamamlandı")).style.margin = ".2rem 0 0";
+    });
+    var ul = el("ul");
+    liste.slice(0, 12).forEach(function (r) {
+      var li = el("li");
+      li.appendChild(el("span", null, tarihYaz(r.tarih) + " " + r.saat + ", " + r.hizmet));
+      li.appendChild(el("span", null, r.durum));
+      ul.appendChild(li);
+    });
+    kutu.appendChild(ul);
+  }
+  function tarihSaatYaz(ts) {
+    var p = String(ts).split(" ");
+    return /^\d{4}-\d{2}-\d{2}$/.test(p[0]) ? tarihYaz(p[0]).split(" ").slice(0, 2).join(" ") + (p[1] ? " " + p[1] : "") : ts;
+  }
+
+  // ---- Hatırlatmalar ----
+  function hatirlatildi(r, k) {
+    api({ islem: "hatirlatildi", id: r.id }).then(function (v) {
+      if (!v.ok) throw new Error(v.hata);
+      var yeniKart = kart(v.randevu, k.dataset.tarihli === "1");
+      yeniKart.dataset.tarihli = k.dataset.tarihli;
+      k.replaceWith(yeniKart);
+      yarinYukle(!!document.querySelector('[data-bolum="yarin"]').hidden);
+    }).catch(function (h) { bildir(h.message || "Hatırlatma işaretlenemedi."); });
+  }
+  function siradakiIsGunu() {
+    var g = bugunAnahtar();
+    for (var i = 0; i < 7; i++) { g = gunEkle(g, 1); if (S.calismaSaatleri[tarihNesne(g).getDay()]) return g; }
+    return gunEkle(bugunAnahtar(), 1);
+  }
+  function yarinYukle(yalnizSay) {
+    var gun = siradakiIsGunu(), kutu = $("yarinListe");
+    if (!yalnizSay) {
+      $("yarinBaslik").textContent = tarihYaz(gun) + (gun === gunEkle(bugunAnahtar(), 1) ? " (yarın)" : "");
+      kutu.innerHTML = ""; kutu.appendChild(el("p", "bos-kutu", "Yükleniyor..."));
+      $("yarinOzet").textContent = "";
+    }
+    api({ islem: "liste", baslangic: gun, bitis: gun }).then(function (v) {
+      if (!v.ok) throw new Error(v.hata);
+      var liste = v.randevular.filter(function (r) { return r.durum === "Onaylandı"; });
+      var kalan = liste.filter(function (r) { return !r.hatirlatma; }).length;
+      $("yarinSayi").textContent = kalan; $("yarinSayi").hidden = !kalan;
+      if (yalnizSay) return;
+      kutu.innerHTML = "";
+      $("yarinOzet").appendChild(el("span", null, liste.length + " onaylı randevu"));
+      $("yarinOzet").appendChild(el("span", null, kalan ? kalan + " kişiye hatırlatma bekliyor" : "Hepsine hatırlatıldı"));
+      if (!liste.length) { kutu.appendChild(el("p", "bos-kutu", "Bu gün için onaylı randevu yok.")); return; }
+      liste.forEach(function (r) { kutu.appendChild(kart(r, false)); });
+    }).catch(function (h) { if (!yalnizSay) { kutu.innerHTML = ""; kutu.appendChild(el("p", "bos-kutu", h.message || "Bağlantı kurulamadı.")); } });
   }
 
   function durum(r, yeni, k, waMesaj) {
@@ -239,6 +329,26 @@
   }
   $("ySaat").onchange = function () { this.dataset.secili = this.value; };
 
+  // Telefon yazılınca kayıtlı müşteri mi bakılır
+  var telZaman = null, telSon = "";
+  $("yTel").addEventListener("input", function () {
+    var t = telAnahtar(this.value);
+    clearTimeout(telZaman);
+    if (t.length !== 10) { $("musteriIpucu").textContent = ""; telSon = ""; return; }
+    if (t === telSon) return;
+    telZaman = setTimeout(function () {
+      telSon = t;
+      musteriGetir(t).then(function (liste) {
+        if (telSon !== t) return;
+        if (!liste.length) { $("musteriIpucu").textContent = "Yeni müşteri, daha önce kaydı yok."; return; }
+        var s = sayac(liste), son = liste[0];
+        $("musteriIpucu").textContent = "Kayıtlı müşteri: " + son.ad + ". " + (s.geldi ? s.geldi + " kez geldi" : "Henüz tamamlanan seansı yok") +
+          (s.gelmedi ? ", " + s.gelmedi + " kez gelmedi" : "") + ". Son kayıt: " + tarihYaz(son.tarih) + ", " + son.hizmet + ".";
+        if (!$("yAd").value.trim()) $("yAd").value = son.ad;
+      }).catch(function () { $("musteriIpucu").textContent = ""; });
+    }, 500);
+  });
+
   $("yeniForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var f = this, saatSec = $("ySaat"), secenek = saatSec.options[saatSec.selectedIndex];
@@ -261,7 +371,7 @@
     api(veri).then(function (v) {
       if (!v.ok) throw new Error(v.hata);
       bildir("Randevu kaydedildi: " + v.randevu.ad + ", " + tarihYaz(v.randevu.tarih) + " " + v.randevu.saat);
-      $("yAd").value = ""; $("yTel").value = ""; $("yNot").value = ""; $("yHata").textContent = "";
+      $("yAd").value = ""; $("yTel").value = ""; $("yNot").value = ""; $("yHata").textContent = ""; $("musteriIpucu").textContent = ""; telSon = "";
       seciliGun = v.randevu.tarih;
       sekme("takvim");
     }).catch(function (h) { $("yHata").textContent = h.message || "Kaydedilemedi."; })

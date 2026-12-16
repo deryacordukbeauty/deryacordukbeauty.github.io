@@ -18,7 +18,7 @@
       <span class="logo-mono">DÇ</span>
       <span class="logo-yazi"><b data-salon="ad"></b><small data-salon="altAd"></small></span>
     </a>
-    <nav class="menu" id="menu">
+    <nav class="menu" id="menu" onclick="if(event.target.tagName==='A')this.classList.remove('acik')">
       <a href="#hakkimizda">Hakkımızda</a>
       <a href="#hizmetler">Hizmetler</a>
       <a href="#fiyatlar">Fiyat Listesi</a>
@@ -178,6 +178,7 @@
 </footer>
 
 <div class="yuzen">
+  <a href="#randevu" class="yuzen-btn rnd">Randevu Al</a>
   <a data-link="whatsapp" target="_blank" rel="noopener" class="yuzen-btn wa" aria-label="WhatsApp ile yazın">WhatsApp</a>
   <a data-link="instagramDm" target="_blank" rel="noopener" class="yuzen-btn ig" aria-label="Instagram DM">DM</a>
 </div>

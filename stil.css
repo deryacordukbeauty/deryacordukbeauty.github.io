@@ -14,6 +14,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: 70px; }
 body { margin: 0; font-family: var(--govde); color: var(--metin); background: var(--fildisi); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 h1, h2, h3 { font-family: var(--baslik); font-weight: 500; line-height: 1.12; margin: 0 0 .6em; letter-spacing: -.01em; }
@@ -102,7 +103,8 @@ em { font-style: italic; color: var(--altin); }
 .kampanya p { color: var(--gri); margin: 0; }
 
 /* Randevu */
-.randevu-ic { display: grid; grid-template-columns: 1fr 1.25fr; gap: 4rem; align-items: start; }
+.randevu-ic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4rem; align-items: start; }
+.iki-kolon > *, .randevu-ic > *, .iletisim-ic > * { min-width: 0; }
 .adimlar { padding-left: 1.2rem; }
 .adimlar li { margin-bottom: 1rem; color: var(--gri); }
 .adimlar b { color: var(--metin); }
@@ -151,6 +153,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--altin); out
 .yuzen-btn { display: grid; place-items: center; min-width: 56px; height: 44px; padding: 0 1rem; border-radius: 40px; text-decoration: none; font: 600 .74rem var(--govde); letter-spacing: .08em; text-transform: uppercase; color: #fff; box-shadow: 0 10px 24px -10px rgba(0,0,0,.4); }
 .yuzen-btn.wa { background: #1F7A4D; }
 .yuzen-btn.ig { background: var(--zeytin); border: 1px solid var(--altin); }
+.yuzen-btn.rnd { display: none; }
 
 /* Onay penceresi */
 .pencere { position: fixed; inset: 0; background: rgba(30,30,28,.55); z-index: 40; display: grid; place-items: center; padding: 1rem; }
@@ -169,7 +172,24 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--altin); out
   .giris { padding: 4.5rem 0 3.5rem; background: var(--fildisi); }
   .giris::after { display: none; }
   .giris-ozellik { grid-template-columns: 1fr; gap: 1rem; }
-  .iki-kolon, .randevu-ic, .iletisim-ic { grid-template-columns: 1fr; gap: 2.5rem; }
+  .iki-kolon, .randevu-ic, .iletisim-ic { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .ust-ic { height: 64px; }
+  .menu { top: 64px; }
+  .menu a:not(.btn) { padding: .35rem 0; font-size: 1rem; }
+  .menu-ac { padding: .4rem .6rem; }
+  .giris { padding: 3rem 0 2.5rem; }
+  .giris-btn .btn { flex: 1 1 100%; }
+  .randevu-form { padding: 1.2rem; }
+  .saatler { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
+  .saat { padding: .8rem 0; }
+  .iletisim-liste { grid-template-columns: 1fr; gap: .2rem; }
+  .iletisim-liste dd { margin-bottom: .8rem; }
+  /* Alt sabit çubuk: telefonda yüzen düğmeler yerine */
+  .yuzen { left: 0; right: 0; bottom: 0; flex-direction: row; gap: 0; padding: .5rem .6rem calc(.5rem + env(safe-area-inset-bottom)); background: rgba(247,243,236,.97); border-top: 1px solid var(--cizgi); }
+  .yuzen-btn { flex: 1; min-width: 0; height: 48px; margin: 0 .25rem; padding: 0 .4rem; border-radius: var(--r); box-shadow: none; letter-spacing: .04em; white-space: nowrap; }
+  .yuzen-btn.rnd { flex: 1.4; }
+  .yuzen-btn.rnd { display: grid; background: var(--zeytin); color: var(--fildisi); }
+  body { padding-bottom: 72px; }
   .bolum { padding: 4.5rem 0; }
   .alan-cift { grid-template-columns: 1fr; gap: 0; }
   .randevu-form { padding: 1.4rem; }
