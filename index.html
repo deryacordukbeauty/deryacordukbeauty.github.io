@@ -100,7 +100,7 @@
       <ol class="adimlar">
         <li><b>Hizmeti seçin.</b> Süre ve fiyat otomatik görünür.</li>
         <li><b>Gün ve saati seçin.</b> Çalışma saatlerimize göre uygun saatler listelenir.</li>
-        <li><b>Talebinizi gönderin.</b> WhatsApp üzerinden size dönüş yapar, randevunuzu onaylarız.</li>
+        <li><b>Talebinizi gönderin.</b> Talebiniz salonumuza ulaşır, WhatsApp veya telefonla dönüş yapıp randevunuzu onaylarız.</li>
       </ol>
       <p class="kucuk-not">Instagram'dan yazmayı tercih ederseniz <a data-link="instagramDm" target="_blank" rel="noopener">DM üzerinden</a> de randevu alabilirsiniz.</p>
     </div>
@@ -184,9 +184,9 @@
 
 <div class="pencere" id="onayPenceresi" hidden>
   <div class="pencere-ic">
-    <h3>Talebiniz hazır</h3>
+    <h3 id="onayBaslik">Talebiniz hazır</h3>
     <div id="onayOzet"></div>
-    <p>WhatsApp açılmadıysa aşağıdaki düğmeye dokunun. Randevunuz salonumuz onayladığında kesinleşir.</p>
+    <p id="onayMetin"></p>
     <div class="giris-btn">
       <a id="onayWa" target="_blank" rel="noopener" class="btn">WhatsApp'ta Gönder</a>
       <button type="button" class="btn btn-cizgi" onclick="document.getElementById('onayPenceresi').hidden=true">Kapat</button>

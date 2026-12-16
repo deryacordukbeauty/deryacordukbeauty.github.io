@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#2F3B2C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DÇ Randevu">
+  <title>Randevu Yönetimi | Derya Çördük</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stil.css">
+  <style>
+    body { background: var(--fildisi); padding-bottom: 5rem; }
+    .y-ust { background: var(--zeytin); color: var(--fildisi); padding: 1rem 4vw; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    .y-ust b { font-family: var(--baslik); font-size: 1.3rem; font-weight: 600; }
+    .y-ust small { display: block; font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--altin-acik); }
+    .y-ust button { background: none; border: 1px solid rgba(217,199,159,.5); color: var(--fildisi); padding: .45rem .8rem; border-radius: 40px; font: 500 .78rem var(--govde); cursor: pointer; }
+    .y-kap { width: min(760px, 92vw); margin: 0 auto; }
+    .y-sekmeler { display: flex; gap: .4rem; margin: 1.2rem 0; }
+    .y-sekmeler .sekme { flex: 1; text-align: center; }
+    .rozet { display: inline-block; min-width: 1.4em; padding: 0 .4em; margin-left: .3em; border-radius: 1em; background: var(--altin); color: var(--metin); font-size: .75rem; font-weight: 700; }
+    .gun-bar { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+    .gun-bar input { flex: 1; text-align: center; font-weight: 600; }
+    .gun-bar button { flex: 0 0 auto; width: 46px; height: 46px; border: 1px solid var(--cizgi); background: #fff; border-radius: var(--r); font-size: 1.1rem; cursor: pointer; }
+    .gun-bar .bugun-btn { width: auto; padding: 0 .9rem; font: 600 .78rem var(--govde); }
+    .gun-baslik { font-family: var(--baslik); font-size: 1.5rem; margin: .2rem 0 .8rem; color: var(--zeytin); }
+    .ozet-satir { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .82rem; color: var(--gri); margin-bottom: 1rem; }
+    .r-kart { background: #fff; border: 1px solid var(--cizgi); border-left: 4px solid var(--cizgi); padding: 1rem 1.1rem; margin-bottom: .7rem; border-radius: var(--r); }
+    .r-kart[data-durum="Talep"] { border-left-color: #D4A72C; }
+    .r-kart[data-durum="Onaylandı"] { border-left-color: var(--zeytin); }
+    .r-kart[data-durum="Geldi"] { border-left-color: #5E8C4E; }
+    .r-kart[data-durum="Gelmedi"] { border-left-color: #B44; opacity: .75; }
+    .r-kart[data-durum="İptal"] { opacity: .5; }
+    .r-ust { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+    .r-saat { font-family: var(--baslik); font-size: 1.35rem; font-weight: 600; color: var(--zeytin); }
+    .r-durum { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .2rem .55rem; border-radius: 1em; background: var(--krem); }
+    .r-ad { font-weight: 700; margin: .2rem 0 0; }
+    .r-detay { font-size: .88rem; color: var(--gri); margin: .15rem 0; }
+    .r-detay a { color: var(--zeytin); font-weight: 600; }
+    .r-not { font-size: .85rem; background: var(--fildisi); padding: .4rem .6rem; margin: .5rem 0 0; border-radius: var(--r); }
+    .r-islem { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+    .r-islem button, .r-islem a { flex: 1 1 auto; padding: .6rem .7rem; font: 600 .74rem var(--govde); letter-spacing: .06em; text-transform: uppercase; border-radius: var(--r); border: 1px solid var(--zeytin); background: #fff; color: var(--zeytin); cursor: pointer; text-align: center; text-decoration: none; }
+    .r-islem .ana { background: var(--zeytin); color: var(--fildisi); }
+    .r-islem .tehlike { border-color: #B44; color: #B44; }
+    .bos-kutu { text-align: center; color: var(--gri); padding: 2.5rem 1rem; border: 1px dashed var(--cizgi); border-radius: var(--r); }
+    .y-form { background: #fff; border: 1px solid var(--cizgi); padding: 1.4rem; }
+    .giris-kutu { max-width: 380px; margin: 12vh auto 0; background: #fff; border: 1px solid var(--cizgi); border-top: 3px solid var(--altin); padding: 2rem; }
+    .giris-kutu h1 { font-size: 2rem; }
+    .bildirim { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--metin); color: var(--fildisi); padding: .8rem 1.2rem; border-radius: 40px; font-size: .88rem; z-index: 50; max-width: 92vw; }
+    .uyari { background: #FFF4D6; border: 1px solid #E8D28F; padding: .8rem 1rem; font-size: .88rem; margin-bottom: 1rem; border-radius: var(--r); }
+    .yukleniyor { opacity: .5; pointer-events: none; }
+  </style>
+</head>
+<body>
+
+<div id="girisEkrani" hidden>
+  <div class="giris-kutu">
+    <p class="ust-etiket">Derya Çördük</p>
+    <h1>Randevu Yönetimi</h1>
+    <form id="girisFormu">
+      <div class="alan">
+        <label for="sifre">Yönetim şifresi</label>
+        <input id="sifre" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="hata" id="girisHata"></p>
+      <button class="btn btn-tam" type="submit">Giriş</button>
+    </form>
+  </div>
+</div>
+
+<div id="panel" hidden>
+  <header class="y-ust">
+    <div><b>Derya Çördük</b><small>Randevu Yönetimi</small></div>
+    <div>
+      <button type="button" id="yenileBtn" aria-label="Yenile">Yenile</button>
+      <button type="button" id="cikisBtn">Çıkış</button>
+    </div>
+  </header>
+
+  <div class="y-kap">
+    <div class="y-sekmeler" role="tablist">
+      <button class="sekme" data-sekme="bekleyen" type="button">Talepler<span class="rozet" id="bekleyenSayi">0</span></button>
+      <button class="sekme" data-sekme="takvim" type="button">Takvim</button>
+      <button class="sekme" data-sekme="yeni" type="button">+ Yeni</button>
+    </div>
+
+    <section data-bolum="bekleyen">
+      <h2 class="gun-baslik">Onay bekleyen talepler</h2>
+      <div id="bekleyenListe"></div>
+    </section>
+
+    <section data-bolum="takvim" hidden>
+      <div class="gun-bar">
+        <button type="button" id="oncekiGun" aria-label="Önceki gün">‹</button>
+        <input type="date" id="gunSec">
+        <button type="button" id="sonrakiGun" aria-label="Sonraki gün">›</button>
+        <button type="button" class="bugun-btn" id="bugunBtn">Bugün</button>
+      </div>
+      <h2 class="gun-baslik" id="gunBaslik"></h2>
+      <div class="ozet-satir" id="gunOzet"></div>
+      <div id="gunListe"></div>
+    </section>
+
+    <section data-bolum="yeni" hidden>
+      <h2 class="gun-baslik">Yeni randevu</h2>
+      <p class="kucuk-not">Telefonla arayan veya salona gelen müşteriler için. Kaydedilen randevu onaylı olur ve sitede o saat dolu görünür.</p>
+      <form class="y-form" id="yeniForm" novalidate>
+        <div class="alan">
+          <label for="yKategori">Hizmet grubu</label>
+          <select id="yKategori"></select>
+        </div>
+        <div class="alan">
+          <label for="yHizmet">Uygulama</label>
+          <select id="yHizmet"></select>
+        </div>
+        <div class="alan-cift">
+          <div class="alan">
+            <label for="yTarih">Tarih</label>
+            <input id="yTarih" type="date" required>
+          </div>
+          <div class="alan">
+            <label for="ySaat">Saat</label>
+            <select id="ySaat"></select>
+          </div>
+        </div>
+        <div class="alan-cift">
+          <div class="alan">
+            <label for="yAd">Ad Soyad</label>
+            <input id="yAd" required>
+          </div>
+          <div class="alan">
+            <label for="yTel">Telefon</label>
+            <input id="yTel" type="tel" inputmode="tel" placeholder="05XX XXX XX XX">
+          </div>
+        </div>
+        <div class="alan-cift">
+          <div class="alan">
+            <label for="yKaynak">Nereden geldi</label>
+            <select id="yKaynak">
+              <option>Telefon</option>
+              <option>Salona gelerek</option>
+              <option>Instagram DM</option>
+              <option>WhatsApp</option>
+              <option>Tavsiye</option>
+            </select>
+          </div>
+          <div class="alan">
+            <label for="yPersonel">Uzman <span class="ince">(isteğe bağlı)</span></label>
+            <input id="yPersonel">
+          </div>
+        </div>
+        <div class="alan">
+          <label for="yNot">Not <span class="ince">(isteğe bağlı)</span></label>
+          <textarea id="yNot" rows="2"></textarea>
+        </div>
+        <p class="hata" id="yHata"></p>
+        <button class="btn btn-tam" type="submit">Randevuyu Kaydet</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<script src="ayarlar.js"></script>
+<script src="yonetim.js"></script>
+</body>
+</html>

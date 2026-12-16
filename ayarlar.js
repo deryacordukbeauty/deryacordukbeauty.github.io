@@ -38,6 +38,10 @@ window.SALON = {
     5: ["09:00", "18:00"],
     6: ["09:00", "17:00"]
   },
+  // Google randevu sisteminin "Web uygulaması" adresi (https://script.google.com/macros/s/.../exec).
+  // Boş bırakılırsa randevu talepleri yalnızca WhatsApp mesajı olarak gönderilir.
+  randevuSistemi: "https://script.google.com/macros/s/AKfycbwe76M7sNuMYVfIOT-1fMyynKBlM2GPwB75gEht5PzCKfXr8aMWqcui_oi_lMUBvZn7jw/exec",
+
   randevuAraligiDk: 30,      // saat seçenekleri kaç dakikada bir
   enErkenGunSonra: 0,        // 0 = bugün için de randevu alınabilir
   enGecGunSonra: 45,         // kaç gün ilerisine randevu alınabilir

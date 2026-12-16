@@ -159,7 +159,23 @@
       kutu.appendChild(b);
     }
   }
-  function uygunSaatler(tarih) {
+  // ---- Randevu sistemi bağlantısı ----
+  var SISTEM = S.randevuSistemi;
+  var doluOnbellek = {};
+  function tarihAnahtar(t) {
+    return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  }
+  function doluGetir(t) {
+    var k = tarihAnahtar(t);
+    if (doluOnbellek[k]) return Promise.resolve(doluOnbellek[k]);
+    return fetch(SISTEM + "?islem=dolu&tarih=" + k).then(function (r) { return r.json(); }).then(function (v) {
+      if (!v.ok) throw new Error(v.hata);
+      doluOnbellek[k] = v;
+      return v;
+    });
+  }
+
+  function uygunSaatler(tarih, dolu) {
     var aralik = S.calismaSaatleri[tarih.getDay()];
     if (!aralik) return [];
     var sure = seciliHizmet().kalem.sure;
@@ -168,15 +184,32 @@
     var bugunMu = tarih.toDateString() === simdi.toDateString();
     var enErken = bugunMu ? simdi.getHours() * 60 + simdi.getMinutes() + 60 : 0; // bugün için en az 1 saat sonrası
     for (var d = bas; d + sure <= son; d += S.randevuAraligiDk) {
-      if (d >= enErken) liste.push(ssYaz(d));
+      if (d < enErken) continue;
+      if (dolu) {
+        var cakisan = dolu.dolu.filter(function (r) { var rb = dkCevir(r.bas); return rb < d + sure && d < rb + r.sure; }).length;
+        if (cakisan >= dolu.kapasite) continue;
+      }
+      liste.push(ssYaz(d));
     }
     return liste;
   }
+  var gosterimNo = 0;
   function saatleriGoster() {
     var kutu = $("saatler");
     kutu.innerHTML = "";
     if (!secim.tarih) { kutu.appendChild(el("p", "bos", "Önce bir gün seçin.")); return; }
-    var liste = uygunSaatler(secim.tarih);
+    var no = ++gosterimNo, tarih = secim.tarih;
+    if (SISTEM && !doluOnbellek[tarihAnahtar(tarih)]) {
+      kutu.appendChild(el("p", "bos", "Uygun saatler yükleniyor..."));
+      doluGetir(tarih).then(function () { if (no === gosterimNo) saatleriGoster(); })
+        .catch(function () { if (no === gosterimNo) saatleriCiz(uygunSaatler(tarih), true); });
+      return;
+    }
+    saatleriCiz(uygunSaatler(tarih, doluOnbellek[tarihAnahtar(tarih)]));
+  }
+  function saatleriCiz(liste, baglantiYok) {
+    var kutu = $("saatler");
+    kutu.innerHTML = "";
     if (!liste.length) { kutu.appendChild(el("p", "bos", "Bu gün için uygun saat kalmadı. Lütfen başka bir gün seçin.")); return; }
     if (liste.indexOf(secim.saat) < 0) secim.saat = null;
     liste.forEach(function (s) {
@@ -188,8 +221,19 @@
       });
       kutu.appendChild(b);
     });
+    if (baglantiYok) kutu.appendChild(el("p", "bos", "Doluluk bilgisi alınamadı; talebiniz WhatsApp üzerinden iletilecek."));
   }
   function tarihYaz(t) { return t.getDate() + " " + AY_ADI[t.getMonth()] + " " + t.getFullYear() + ", " + GUN_ADI[t.getDay()]; }
+
+  function pencereAc(baslik, metin, waUrl, waYazi, ozet) {
+    var dl = el("dl");
+    ozet.forEach(function (r) { dl.appendChild(el("dt", null, r[0])); dl.appendChild(el("dd", null, r[1])); });
+    $("onayBaslik").textContent = baslik;
+    $("onayMetin").textContent = metin;
+    $("onayOzet").innerHTML = ""; $("onayOzet").appendChild(dl);
+    $("onayWa").href = waUrl; $("onayWa").textContent = waYazi;
+    $("onayPenceresi").hidden = false;
+  }
 
   $("randevuFormu").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -203,27 +247,49 @@
     $("formHata").textContent = hata;
     if (hata) return;
 
-    var h = seciliHizmet();
+    var h = seciliHizmet(), tarih = secim.tarih, saat = secim.saat;
+    var ozet = [["Hizmet", h.kalem.ad], ["Tarih", tarihYaz(tarih)], ["Saat", saat], ["Ücret", tl(h.kalem.fiyat)], ["Ad Soyad", ad]];
     var mesaj =
       "Merhaba, web sitesinden randevu talebi oluşturdum.\n\n" +
       "Hizmet: " + h.kalem.ad + " (" + h.grup.kategori + ")\n" +
-      "Tarih: " + tarihYaz(secim.tarih) + "\n" +
-      "Saat: " + secim.saat + "\n" +
+      "Tarih: " + tarihYaz(tarih) + "\n" +
+      "Saat: " + saat + "\n" +
       "Süre: " + sureYaz(h.kalem.sure) + "\n" +
       "Ad Soyad: " + ad + "\n" +
       "Telefon: " + tel +
       (not ? "\nNot: " + not : "") +
       "\n\nOnayınızı bekliyorum, teşekkürler.";
-    var url = wa + "?text=" + encodeURIComponent(mesaj);
+    var waUrl = wa + "?text=" + encodeURIComponent(mesaj);
 
-    var dl = el("dl");
-    [["Hizmet", h.kalem.ad], ["Tarih", tarihYaz(secim.tarih)], ["Saat", secim.saat], ["Ücret", tl(h.kalem.fiyat)], ["Ad Soyad", ad]].forEach(function (r) {
-      dl.appendChild(el("dt", null, r[0])); dl.appendChild(el("dd", null, r[1]));
+    function whatsappIle() {
+      pencereAc("Talebiniz hazır", "WhatsApp açılmadıysa aşağıdaki düğmeye dokunun. Randevunuz salonumuz onayladığında kesinleşir.", waUrl, "WhatsApp'ta Gönder", ozet);
+      window.open(waUrl, "_blank", "noopener");
+    }
+    if (!SISTEM) return whatsappIle();
+
+    var dugme = this.querySelector("button[type=submit]");
+    dugme.disabled = true; dugme.textContent = "Gönderiliyor...";
+    fetch(SISTEM, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ islem: "talep", tarih: tarihAnahtar(tarih), saat: saat, sure: h.kalem.sure,
+        hizmet: h.kalem.ad, kategori: h.grup.kategori, ad: ad, telefon: tel, not: not })
+    }).then(function (r) { return r.json(); }).then(function (v) {
+      delete doluOnbellek[tarihAnahtar(tarih)];
+      if (v.ok) {
+        pencereAc("Talebiniz alındı",
+          "Randevu talebiniz salonumuza ulaştı. Onaylandığında size WhatsApp veya telefonla dönüş yapacağız. Sorunuz olursa bize yazabilirsiniz.",
+          wa, "WhatsApp'tan Yazın", ozet);
+        $("randevuFormu").reset(); secim.saat = null; saatleriGoster();
+      } else {
+        $("formHata").textContent = v.hata || "Talep kaydedilemedi.";
+        if (v.dolu) { secim.saat = null; saatleriGoster(); }
+      }
+    }).catch(function () {
+      whatsappIle();
+    }).then(function () {
+      dugme.disabled = false; dugme.textContent = "Randevu Talebi Gönder";
     });
-    $("onayOzet").innerHTML = ""; $("onayOzet").appendChild(dl);
-    $("onayWa").href = url;
-    $("onayPenceresi").hidden = false;
-    window.open(url, "_blank", "noopener");
   });
 
   kalemleriDoldur(0);
