@@ -1,0 +1,231 @@
+(function () {
+  "use strict";
+  var S = window.SALON;
+  var GUN_ADI = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+  var GUN_KISA = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+  var AY_ADI = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+  function $(id) { return document.getElementById(id); }
+  function el(etiket, sinif, metin) {
+    var e = document.createElement(etiket);
+    if (sinif) e.className = sinif;
+    if (metin != null) e.textContent = metin;
+    return e;
+  }
+  function yol(nesne, anahtar) {
+    return anahtar.split(".").reduce(function (o, k) { return o ? o[k] : undefined; }, nesne);
+  }
+  function tl(fiyat) {
+    if (fiyat == null) return "Bilgi alınız";
+    return fiyat.toLocaleString("tr-TR") + " ₺";
+  }
+  function sureYaz(dk) {
+    if (dk < 60) return dk + " dk";
+    var s = Math.floor(dk / 60), d = dk % 60;
+    return s + " sa" + (d ? " " + d + " dk" : "");
+  }
+  function dkCevir(ss) { var p = ss.split(":"); return +p[0] * 60 + +p[1]; }
+  function ssYaz(dk) { return String(Math.floor(dk / 60)).padStart(2, "0") + ":" + String(dk % 60).padStart(2, "0"); }
+
+  var wa = "https://wa.me/" + S.iletisim.whatsapp;
+  var linkler = {
+    whatsapp: wa + "?text=" + encodeURIComponent("Merhaba, Derya Çördük Güzellik Merkezi hakkında bilgi almak istiyorum."),
+    instagram: "https://instagram.com/" + S.iletisim.instagram,
+    instagramDm: "https://ig.me/m/" + S.iletisim.instagram,
+    tel: "tel:" + S.iletisim.telefon.replace(/[^\d+]/g, ""),
+    harita: S.iletisim.haritaLinki
+  };
+
+  // Metin ve bağlantıları doldur
+  document.querySelectorAll("[data-salon]").forEach(function (e) { e.textContent = yol(S, e.dataset.salon) || ""; });
+  document.querySelectorAll("[data-link]").forEach(function (e) { e.href = linkler[e.dataset.link]; });
+  $("yil").textContent = new Date().getFullYear();
+  document.querySelectorAll(".menu a").forEach(function (a) {
+    a.addEventListener("click", function () { $("menu").classList.remove("acik"); });
+  });
+
+  // Hizmet kartları
+  S.hizmetler.forEach(function (h, i) {
+    var fiyatlar = h.kalemler.map(function (k) { return k.fiyat; }).filter(function (f) { return f != null; });
+    var kart = el("article", "kart");
+    kart.appendChild(el("span", "kart-no", String(i + 1).padStart(2, "0")));
+    kart.appendChild(el("h3", null, h.kategori));
+    kart.appendChild(el("p", null, h.ozet));
+    var alt = el("div", "kart-alt");
+    alt.appendChild(el("span", null, fiyatlar.length ? Math.min.apply(null, fiyatlar).toLocaleString("tr-TR") + " ₺'den başlayan" : "Bilgi alınız"));
+    var a = el("a", null, "Randevu");
+    a.href = "#randevu";
+    a.addEventListener("click", function () { kategoriSec(h.kod); });
+    alt.appendChild(a);
+    kart.appendChild(alt);
+    $("hizmetKartlari").appendChild(kart);
+  });
+
+  // Fiyat listesi
+  function fiyatGoster(kod) {
+    var h = S.hizmetler.find(function (x) { return x.kod === kod; });
+    document.querySelectorAll(".sekme").forEach(function (s) { s.setAttribute("aria-selected", s.dataset.kod === kod); });
+    var t = $("fiyatTablosu");
+    t.innerHTML = "";
+    h.kalemler.forEach(function (k, i) {
+      var satir = el("div", "fiyat-satir");
+      satir.appendChild(el("span", "fiyat-ad", k.ad));
+      var sag = el("span", "fiyat-sure", sureYaz(k.sure));
+      satir.appendChild(sag);
+      satir.appendChild(el("span", "fiyat-tutar", tl(k.fiyat)));
+      var b = el("button", "fiyat-sec", "Randevu al");
+      b.type = "button";
+      b.addEventListener("click", function () { kategoriSec(kod, i); location.hash = "randevu"; });
+      satir.appendChild(b);
+      t.appendChild(satir);
+    });
+  }
+  S.hizmetler.forEach(function (h) {
+    var s = el("button", "sekme", h.kategori);
+    s.type = "button"; s.dataset.kod = h.kod; s.setAttribute("role", "tab");
+    s.addEventListener("click", function () { fiyatGoster(h.kod); });
+    $("fiyatSekmeleri").appendChild(s);
+  });
+  fiyatGoster(S.hizmetler[0].kod);
+
+  // Kampanyalar
+  S.kampanyalar.forEach(function (k) {
+    var d = el("article", "kampanya");
+    d.appendChild(el("span", "kampanya-etiket", k.etiket));
+    d.appendChild(el("h3", null, k.baslik));
+    d.appendChild(el("p", null, k.metin));
+    $("kampanyaListesi").appendChild(d);
+  });
+
+  // Çalışma saatleri
+  var bugunNo = new Date().getDay();
+  [1, 2, 3, 4, 5, 6, 0].forEach(function (g) {
+    var tr = el("tr", g === bugunNo ? "bugun" : "");
+    var aralik = S.calismaSaatleri[g];
+    tr.appendChild(el("td", null, GUN_ADI[g] + (g === bugunNo ? " (bugün)" : "")));
+    tr.appendChild(el("td", null, aralik ? aralik[0] + " - " + aralik[1] : "Kapalı"));
+    $("saatTablosu").appendChild(tr);
+  });
+
+  // Randevu formu
+  var secim = { tarih: null, saat: null };
+  var fKat = $("fKategori"), fHiz = $("fHizmet");
+
+  S.hizmetler.forEach(function (h) {
+    var o = el("option", null, h.kategori); o.value = h.kod; fKat.appendChild(o);
+  });
+  function seciliHizmet() {
+    var h = S.hizmetler.find(function (x) { return x.kod === fKat.value; });
+    return { grup: h, kalem: h.kalemler[+fHiz.value] };
+  }
+  function kalemleriDoldur(index) {
+    var h = seciliHizmet().grup;
+    fHiz.innerHTML = "";
+    h.kalemler.forEach(function (k, i) {
+      var o = el("option", null, k.ad + " · " + sureYaz(k.sure) + " · " + tl(k.fiyat));
+      o.value = i; fHiz.appendChild(o);
+    });
+    fHiz.value = index || 0;
+    hizmetDegisti();
+  }
+  function hizmetDegisti() {
+    var k = seciliHizmet().kalem;
+    $("hizmetOzet").textContent = "Süre: " + sureYaz(k.sure) + "   ·   Ücret: " + tl(k.fiyat);
+    saatleriGoster();
+  }
+  function kategoriSec(kod, index) { fKat.value = kod; kalemleriDoldur(index); }
+  fKat.addEventListener("change", function () { kalemleriDoldur(0); });
+  fHiz.addEventListener("change", hizmetDegisti);
+
+  function gunleriGoster() {
+    var kutu = $("gunler");
+    var bugun = new Date(); bugun.setHours(0, 0, 0, 0);
+    for (var i = S.enErkenGunSonra; i <= S.enGecGunSonra; i++) {
+      var t = new Date(bugun); t.setDate(bugun.getDate() + i);
+      var b = el("button", "gun");
+      b.type = "button";
+      b.appendChild(el("small", null, GUN_KISA[t.getDay()]));
+      b.appendChild(el("b", null, t.getDate()));
+      b.appendChild(el("small", null, AY_ADI[t.getMonth()].slice(0, 3)));
+      b.dataset.tarih = t.toISOString();
+      b.disabled = !S.calismaSaatleri[t.getDay()] || uygunSaatler(t).length === 0;
+      b.addEventListener("click", function () {
+        document.querySelectorAll(".gun").forEach(function (x) { x.classList.remove("secili"); });
+        this.classList.add("secili");
+        secim.tarih = new Date(this.dataset.tarih);
+        secim.saat = null;
+        saatleriGoster();
+      });
+      kutu.appendChild(b);
+    }
+  }
+  function uygunSaatler(tarih) {
+    var aralik = S.calismaSaatleri[tarih.getDay()];
+    if (!aralik) return [];
+    var sure = seciliHizmet().kalem.sure;
+    var bas = dkCevir(aralik[0]), son = dkCevir(aralik[1]);
+    var simdi = new Date(), liste = [];
+    var bugunMu = tarih.toDateString() === simdi.toDateString();
+    var enErken = bugunMu ? simdi.getHours() * 60 + simdi.getMinutes() + 60 : 0; // bugün için en az 1 saat sonrası
+    for (var d = bas; d + sure <= son; d += S.randevuAraligiDk) {
+      if (d >= enErken) liste.push(ssYaz(d));
+    }
+    return liste;
+  }
+  function saatleriGoster() {
+    var kutu = $("saatler");
+    kutu.innerHTML = "";
+    if (!secim.tarih) { kutu.appendChild(el("p", "bos", "Önce bir gün seçin.")); return; }
+    var liste = uygunSaatler(secim.tarih);
+    if (!liste.length) { kutu.appendChild(el("p", "bos", "Bu gün için uygun saat kalmadı. Lütfen başka bir gün seçin.")); return; }
+    if (liste.indexOf(secim.saat) < 0) secim.saat = null;
+    liste.forEach(function (s) {
+      var b = el("button", "saat" + (s === secim.saat ? " secili" : ""), s);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        secim.saat = s;
+        document.querySelectorAll(".saat").forEach(function (x) { x.classList.toggle("secili", x.textContent === s); });
+      });
+      kutu.appendChild(b);
+    });
+  }
+  function tarihYaz(t) { return t.getDate() + " " + AY_ADI[t.getMonth()] + " " + t.getFullYear() + ", " + GUN_ADI[t.getDay()]; }
+
+  $("randevuFormu").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var ad = $("fAd").value.trim(), tel = $("fTel").value.trim(), not = $("fNot").value.trim();
+    var hata = "";
+    if (!secim.tarih) hata = "Lütfen bir gün seçin.";
+    else if (!secim.saat) hata = "Lütfen bir saat seçin.";
+    else if (ad.length < 3) hata = "Lütfen adınızı ve soyadınızı yazın.";
+    else if (tel.replace(/\D/g, "").length < 10) hata = "Lütfen geçerli bir telefon numarası yazın.";
+    else if (!$("fKvkk").checked) hata = "Devam etmek için onay kutusunu işaretleyin.";
+    $("formHata").textContent = hata;
+    if (hata) return;
+
+    var h = seciliHizmet();
+    var mesaj =
+      "Merhaba, web sitesinden randevu talebi oluşturdum.\n\n" +
+      "Hizmet: " + h.kalem.ad + " (" + h.grup.kategori + ")\n" +
+      "Tarih: " + tarihYaz(secim.tarih) + "\n" +
+      "Saat: " + secim.saat + "\n" +
+      "Süre: " + sureYaz(h.kalem.sure) + "\n" +
+      "Ad Soyad: " + ad + "\n" +
+      "Telefon: " + tel +
+      (not ? "\nNot: " + not : "") +
+      "\n\nOnayınızı bekliyorum, teşekkürler.";
+    var url = wa + "?text=" + encodeURIComponent(mesaj);
+
+    var dl = el("dl");
+    [["Hizmet", h.kalem.ad], ["Tarih", tarihYaz(secim.tarih)], ["Saat", secim.saat], ["Ücret", tl(h.kalem.fiyat)], ["Ad Soyad", ad]].forEach(function (r) {
+      dl.appendChild(el("dt", null, r[0])); dl.appendChild(el("dd", null, r[1]));
+    });
+    $("onayOzet").innerHTML = ""; $("onayOzet").appendChild(dl);
+    $("onayWa").href = url;
+    $("onayPenceresi").hidden = false;
+    window.open(url, "_blank", "noopener");
+  });
+
+  kalemleriDoldur(0);
+  gunleriGoster();
+})();

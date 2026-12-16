@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Derya Çördük Güzellik Merkezi | Urla Zeytinalanı</title>
+  <meta name="description" content="Derya Çördük Güzellik Merkezi, Urla Zeytinalanı. Cilt bakımı, lazer epilasyon, iğneli epilasyon, protez tırnak, kirpik lifting, iğnesiz mezoterapi ve fön. Online randevu.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<header class="ust">
+  <div class="kap ust-ic">
+    <a href="#" class="logo" aria-label="Ana sayfa">
+      <span class="logo-mono">DÇ</span>
+      <span class="logo-yazi"><b data-salon="ad"></b><small data-salon="altAd"></small></span>
+    </a>
+    <nav class="menu" id="menu">
+      <a href="#hakkimizda">Hakkımızda</a>
+      <a href="#hizmetler">Hizmetler</a>
+      <a href="#fiyatlar">Fiyat Listesi</a>
+      <a href="#kampanyalar">Kampanyalar</a>
+      <a href="#iletisim">İletişim</a>
+      <a href="#randevu" class="btn btn-kucuk">Randevu Al</a>
+    </nav>
+    <button class="menu-ac" aria-label="Menüyü aç" onclick="document.getElementById('menu').classList.toggle('acik')">☰</button>
+  </div>
+</header>
+
+<section class="giris">
+  <div class="kap giris-ic">
+    <p class="ust-etiket">Urla · Zeytinalanı</p>
+    <h1>Güzelliğiniz için<br><em>randevulu, kişiye özel</em> bakım.</h1>
+    <p class="giris-metin">Uzman kadro, hijyen standartları ve size ayrılmış zaman. Derya Çördük Güzellik Merkezi'nde her uygulama, ön görüşme ve analizle başlar.</p>
+    <div class="giris-btn">
+      <a href="#randevu" class="btn">Online Randevu Al</a>
+      <a href="#fiyatlar" class="btn btn-cizgi">Fiyat Listesi</a>
+    </div>
+    <ul class="giris-ozellik">
+      <li><b>Randevulu</b><span>Beklemeden, size ayrılan saatte</span></li>
+      <li><b>Kişiye özel</b><span>Analize dayalı uygulama planı</span></li>
+      <li><b>Hijyen</b><span>Tek kullanımlık ve steril malzeme</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="hakkimizda" class="bolum">
+  <div class="kap iki-kolon">
+    <div>
+      <p class="ust-etiket">Hakkımızda</p>
+      <h2>Kurumsal standartlarda,<br>samimi bir merkez.</h2>
+    </div>
+    <div>
+      <p>Derya Çördük Güzellik Merkezi, Urla Zeytinalanı'nda, Güzelbahçe yolu üzerinde hizmet veren randevulu bir güzellik ve bakım merkezidir. Cilt bakımından lazer epilasyona, protez tırnaktan iğnesiz mezoterapiye kadar tüm uygulamalarımızı aynı özen ve aynı standartla sunuyoruz.</p>
+      <p>Her misafirimiz için ilk adım bir ön görüşmedir: cilt ve kıl tipinizi, beklentinizi ve varsa hassasiyetlerinizi dinler, size uygun planı birlikte belirleriz. Seans takibiniz kayıt altında tutulur, bir sonraki randevunuz için size hatırlatma yapılır.</p>
+      <ul class="ilke">
+        <li><span>01</span>Ön görüşme ve analiz</li>
+        <li><span>02</span>Kişiye özel uygulama planı</li>
+        <li><span>03</span>Seans takibi ve hatırlatma</li>
+        <li><span>04</span>Uygulama sonrası bakım önerileri</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="hizmetler" class="bolum bolum-koyu">
+  <div class="kap">
+    <p class="ust-etiket">Hizmetlerimiz</p>
+    <h2>Uzmanlık alanlarımız</h2>
+    <div class="kartlar" id="hizmetKartlari"></div>
+  </div>
+</section>
+
+<section id="fiyatlar" class="bolum">
+  <div class="kap">
+    <p class="ust-etiket">Fiyat Listesi</p>
+    <h2>Şeffaf fiyatlandırma</h2>
+    <p class="aciklama">Paket ve kür fiyatları için ön görüşmede size özel teklif sunulur.</p>
+    <div class="sekmeler" id="fiyatSekmeleri" role="tablist"></div>
+    <div class="fiyat-tablo" id="fiyatTablosu"></div>
+  </div>
+</section>
+
+<section id="kampanyalar" class="bolum bolum-acik">
+  <div class="kap">
+    <p class="ust-etiket">Kampanyalar</p>
+    <h2>Size özel ayrıcalıklar</h2>
+    <div class="kampanya-liste" id="kampanyaListesi"></div>
+  </div>
+</section>
+
+<section id="randevu" class="bolum">
+  <div class="kap randevu-ic">
+    <div class="randevu-bilgi">
+      <p class="ust-etiket">Online Randevu</p>
+      <h2>Randevunuzu<br>üç adımda oluşturun.</h2>
+      <ol class="adimlar">
+        <li><b>Hizmeti seçin.</b> Süre ve fiyat otomatik görünür.</li>
+        <li><b>Gün ve saati seçin.</b> Çalışma saatlerimize göre uygun saatler listelenir.</li>
+        <li><b>Talebinizi gönderin.</b> WhatsApp üzerinden size dönüş yapar, randevunuzu onaylarız.</li>
+      </ol>
+      <p class="kucuk-not">Instagram'dan yazmayı tercih ederseniz <a data-link="instagramDm" target="_blank" rel="noopener">DM üzerinden</a> de randevu alabilirsiniz.</p>
+    </div>
+
+    <form class="randevu-form" id="randevuFormu" novalidate>
+      <div class="alan">
+        <label for="fKategori">Hizmet grubu</label>
+        <select id="fKategori" required></select>
+      </div>
+      <div class="alan">
+        <label for="fHizmet">Uygulama</label>
+        <select id="fHizmet" required></select>
+        <p class="hizmet-ozet" id="hizmetOzet"></p>
+      </div>
+      <div class="alan">
+        <label>Tarih</label>
+        <div class="gunler" id="gunler"></div>
+      </div>
+      <div class="alan">
+        <label>Saat</label>
+        <div class="saatler" id="saatler"><p class="bos">Önce bir gün seçin.</p></div>
+      </div>
+      <div class="alan-cift">
+        <div class="alan">
+          <label for="fAd">Ad Soyad</label>
+          <input id="fAd" autocomplete="name" required>
+        </div>
+        <div class="alan">
+          <label for="fTel">Telefon</label>
+          <input id="fTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XX XXX XX XX" required>
+        </div>
+      </div>
+      <div class="alan">
+        <label for="fNot">Not <span class="ince">(isteğe bağlı)</span></label>
+        <textarea id="fNot" rows="2" placeholder="Hassasiyet, tercih veya sorunuz"></textarea>
+      </div>
+      <label class="onay">
+        <input type="checkbox" id="fKvkk" required>
+        <span>Kişisel verilerimin randevu amacıyla işlenmesini ve benimle WhatsApp veya telefonla iletişime geçilmesini kabul ediyorum.</span>
+      </label>
+      <p class="hata" id="formHata" role="alert"></p>
+      <button type="submit" class="btn btn-tam">Randevu Talebi Gönder</button>
+      <p class="kucuk-not ortala">Randevunuz, salonumuz onayladığında kesinleşir.</p>
+    </form>
+  </div>
+</section>
+
+<section id="iletisim" class="bolum bolum-koyu">
+  <div class="kap iletisim-ic">
+    <div>
+      <p class="ust-etiket">İletişim</p>
+      <h2>Bize ulaşın</h2>
+      <dl class="iletisim-liste">
+        <dt>Adres</dt><dd><span data-salon="iletisim.adres"></span><br><small data-salon="iletisim.adresTarifi"></small></dd>
+        <dt>Telefon</dt><dd><a data-link="tel" data-salon="iletisim.telefon"></a></dd>
+        <dt>Instagram</dt><dd><a data-link="instagram" target="_blank" rel="noopener">@<span data-salon="iletisim.instagram"></span></a></dd>
+      </dl>
+      <div class="giris-btn">
+        <a data-link="harita" target="_blank" rel="noopener" class="btn btn-altin">Yol Tarifi Al</a>
+        <a data-link="whatsapp" target="_blank" rel="noopener" class="btn btn-cizgi-acik">WhatsApp</a>
+      </div>
+    </div>
+    <div>
+      <h3>Çalışma saatleri</h3>
+      <table class="saat-tablo" id="saatTablosu"></table>
+    </div>
+  </div>
+</section>
+
+<footer class="alt">
+  <div class="kap alt-ic">
+    <span>© <span id="yil"></span> Derya Çördük Güzellik Merkezi · Urla, İzmir</span>
+    <span><a href="#randevu">Randevu</a> · <a data-link="instagram" target="_blank" rel="noopener">Instagram</a> · <a data-link="whatsapp" target="_blank" rel="noopener">WhatsApp</a></span>
+  </div>
+</footer>
+
+<div class="yuzen">
+  <a data-link="whatsapp" target="_blank" rel="noopener" class="yuzen-btn wa" aria-label="WhatsApp ile yazın">WhatsApp</a>
+  <a data-link="instagramDm" target="_blank" rel="noopener" class="yuzen-btn ig" aria-label="Instagram DM">DM</a>
+</div>
+
+<div class="pencere" id="onayPenceresi" hidden>
+  <div class="pencere-ic">
+    <h3>Talebiniz hazır</h3>
+    <div id="onayOzet"></div>
+    <p>WhatsApp açılmadıysa aşağıdaki düğmeye dokunun. Randevunuz salonumuz onayladığında kesinleşir.</p>
+    <div class="giris-btn">
+      <a id="onayWa" target="_blank" rel="noopener" class="btn">WhatsApp'ta Gönder</a>
+      <button type="button" class="btn btn-cizgi" onclick="document.getElementById('onayPenceresi').hidden=true">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<script src="ayarlar.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>
