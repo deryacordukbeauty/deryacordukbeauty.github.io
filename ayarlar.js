@@ -135,7 +135,6 @@ window.SALON = {
         { ad: "Şablon Uzatma", sure: 180, sureMetni: "2,5-3 saat", fiyat: 2200, acilis: 1600 },
         { ad: "Jel Güçlendirme", sure: 180, sureMetni: "2,5-3 saat", fiyat: 1300, acilis: 1000 },
         { ad: "Tırnak Yenileme", sure: 120, fiyat: 1300, acilis: 1000 },
-        { ad: "Kalıcı Oje", sure: 45, fiyat: 1800, acilis: 1450 },
         { ad: "Tırnak Çıkarma", sure: 30, fiyat: 500, acilis: 400 }
       ],
       // Tek başına randevu alınmayan ek işlemler: yalnız fiyat listesinde görünür
@@ -155,6 +154,7 @@ window.SALON = {
       ozet: "Estetik manikür, pedikür ve topuk bakımıyla özenli, bakımlı eller ve ayaklar.",
       kalemler: [
         { ad: "Estetik Manikür", sure: 45, fiyat: 1000, acilis: 800 },
+        { ad: "Manikür + Kalıcı Oje", sure: 90, fiyat: 1300, acilis: 1100 },
         { ad: "Estetik Pedikür", sure: 60, fiyat: 1500, acilis: 1250 },
         { ad: "Ayak Kalıcı Oje + Pedikür", sure: 90, fiyat: 1600, acilis: 1300 },
         { ad: "Medikal Topuk Törpüsü", sure: 15, fiyat: 500, acilis: 400 }
