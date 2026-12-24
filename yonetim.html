@@ -20,7 +20,8 @@
     .y-ust button { background: none; border: 1px solid rgba(217,199,159,.5); color: var(--fildisi); padding: .45rem .8rem; border-radius: 40px; font: 500 .78rem var(--govde); cursor: pointer; }
     .y-kap { width: min(760px, 92vw); margin: 0 auto; }
     .y-sekmeler { display: flex; gap: .4rem; margin: 1.2rem 0; }
-    .y-sekmeler .sekme { flex: 1; text-align: center; }
+    .y-sekmeler { flex-wrap: wrap; }
+    .y-sekmeler .sekme { flex: 1 1 auto; text-align: center; }
     .rozet { display: inline-block; min-width: 1.4em; padding: 0 .4em; margin-left: .3em; border-radius: 1em; background: var(--altin); color: var(--metin); font-size: .75rem; font-weight: 700; }
     .gun-bar { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
     .gun-bar input { flex: 1; text-align: center; font-weight: 600; }
@@ -96,6 +97,7 @@
       <button class="sekme" data-sekme="takvim" type="button">Takvim</button>
       <button class="sekme" data-sekme="yarin" type="button">Hatırlat<span class="rozet" id="yarinSayi" hidden>0</span></button>
       <button class="sekme" data-sekme="yeni" type="button">+ Yeni</button>
+      <button class="sekme" data-sekme="belgeler" type="button">Belgeler</button>
     </div>
 
     <section data-bolum="bekleyen">
@@ -178,6 +180,19 @@
         <p class="hata" id="yHata"></p>
         <button class="btn btn-tam" type="submit">Randevuyu Kaydet</button>
       </form>
+    </section>
+
+    <section data-bolum="belgeler" hidden>
+      <h2 class="gun-baslik">Belgeler</h2>
+      <p class="kucuk-not">Salonda basılıp kullanılan boş formlar. Doldurulmuş formlar buraya yüklenmez, kâğıt olarak saklanır.</p>
+      <div class="r-kart">
+        <p class="r-ad">Konsültasyon Formu</p>
+        <p class="r-detay">PDF, A4, önlü arkalı. Yazdırırken "iki taraflı, uzun kenardan çevir" seçilir.</p>
+        <div class="r-islem">
+          <a class="ana" href="belgeler/konsultasyon-formu.pdf" download="Konsultasyon-Formu.pdf">İndir</a>
+          <a href="belgeler/konsultasyon-formu.pdf" target="_blank" rel="noopener">Aç, yazdır</a>
+        </div>
+      </div>
     </section>
   </div>
 </div>

@@ -1,3 +1,4 @@
 User-agent: *
 Disallow: /yonetim.html
+Disallow: /belgeler/
 Sitemap: https://deryacordukbeauty.github.io/sitemap.xml
