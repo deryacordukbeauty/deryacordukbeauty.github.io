@@ -115,6 +115,17 @@ window.SALON = {
       ]
     },
     {
+      kod: "agda",
+      kategori: "Ağda",
+      ozet: "Hijyenik koşullarda, bölgeye özel özenli ağda uygulaması.",
+      kalemler: [
+        { ad: "Ağda: Yarım Bacak", sure: 30, fiyat: null },
+        { ad: "Ağda: Tüm Bacak", sure: 60, fiyat: null },
+        { ad: "Ağda: Koltuk Altı", sure: 20, fiyat: null },
+        { ad: "Ağda: Özel Bölge", sure: 30, fiyat: null }
+      ]
+    },
+    {
       kod: "tirnak",
       kategori: "Protez Tırnak",
       uzman: "tirnak",
@@ -124,7 +135,7 @@ window.SALON = {
         { ad: "Şablon Uzatma", sure: 180, sureMetni: "2,5-3 saat", fiyat: 2200, acilis: 1600 },
         { ad: "Jel Güçlendirme", sure: 180, sureMetni: "2,5-3 saat", fiyat: 1300, acilis: 1000 },
         { ad: "Tırnak Yenileme", sure: 120, fiyat: 1300, acilis: 1000 },
-        { ad: "Kalıcı Oje", sure: 45, fiyat: null },
+        { ad: "Kalıcı Oje", sure: 45, fiyat: 1800, acilis: 1450 },
         { ad: "Tırnak Çıkarma", sure: 30, fiyat: 500, acilis: 400 }
       ],
       // Tek başına randevu alınmayan ek işlemler: yalnız fiyat listesinde görünür
