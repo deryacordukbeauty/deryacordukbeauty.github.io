@@ -56,6 +56,8 @@
   });
 
   // Hizmet kartları
+  function kartlariCiz() {
+  $("hizmetKartlari").innerHTML = "";
   S.hizmetler.forEach(function (h, i) {
     var fiyatlar = h.kalemler.map(function (k) { return gecerli(k); }).filter(function (f) { return f != null; });
     var kart = el("article", "kart");
@@ -71,9 +73,13 @@
     kart.appendChild(alt);
     $("hizmetKartlari").appendChild(kart);
   });
+  }
+  kartlariCiz();
 
   // Fiyat listesi
+  var acikFiyat = null;
   function fiyatGoster(kod) {
+    acikFiyat = kod;
     var h = S.hizmetler.find(function (x) { return x.kod === kod; });
     document.querySelectorAll(".sekme").forEach(function (s) { s.setAttribute("aria-selected", s.dataset.kod === kod); });
     var t = $("fiyatTablosu");
@@ -155,6 +161,8 @@
     fHiz.value = index || 0;
     hizmetDegisti();
   }
+  // Yönetim sayfasından değiştirilen fiyatlar sonradan gelir; seçimler korunarak yeniden çizilir
+  function fiyatlariYenile() { kartlariCiz(); fiyatGoster(acikFiyat); kalemleriDoldur(+fHiz.value); }
   function hizmetDegisti() {
     var k = seciliHizmet().kalem;
     $("hizmetOzet").textContent = "Süre: " + kalemSure(k) + "   ·   Ücret: " + ucretYaz(k, secim.tarih ? tarihAnahtar(secim.tarih) : null);
@@ -322,4 +330,5 @@
 
   kalemleriDoldur(0);
   gunleriGoster();
+  if (window.FIYAT) window.FIYAT.getir().then(function (degisti) { if (degisti) fiyatlariYenile(); });
 })();

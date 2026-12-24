@@ -69,18 +69,21 @@
   }
 
   // ---- Sekmeler ----
+  var acikBolum = "bekleyen", DIGER = ["kapat", "fiyatlar", "gelmeyenler", "yorum", "belgeler"];
   function sekme(ad) {
-    document.querySelectorAll("[data-sekme]").forEach(function (s) { s.setAttribute("aria-selected", s.dataset.sekme === ad); });
+    acikBolum = ad;
+    document.querySelectorAll("[data-sekme]").forEach(function (s) { s.setAttribute("aria-selected", s.dataset.sekme === (DIGER.indexOf(ad) >= 0 ? "diger" : ad)); });
     document.querySelectorAll("[data-bolum]").forEach(function (b) { b.hidden = b.dataset.bolum !== ad; });
     if (ad === "takvim") gunYukle();
     if (ad === "bekleyen") bekleyenYukle();
     if (ad === "yeni") yeniSaatler();
     if (ad === "yarin") yarinYukle();
+    if (window.PANELEK) window.PANELEK.ac(ad);
   }
   document.querySelectorAll("[data-sekme]").forEach(function (s) { s.onclick = function () { sekme(s.dataset.sekme); }; });
+  document.querySelectorAll("[data-git]").forEach(function (s) { s.onclick = function () { sekme(s.dataset.git); window.scrollTo(0, 0); }; });
   $("yenileBtn").onclick = function () {
-    var acik = document.querySelector("[data-sekme][aria-selected=true]");
-    sekme(acik ? acik.dataset.sekme : "bekleyen");
+    sekme(acikBolum);
     bekleyenSay();
   };
 
@@ -88,6 +91,7 @@
     $("girisEkrani").hidden = true; $("panel").hidden = false;
     sekme("bekleyen");
     yarinYukle(true);
+    if (window.PANELEK) window.PANELEK.basla();
   }
 
   // ---- Randevu kartı ----
@@ -147,6 +151,7 @@
       });
     }
     k.appendChild(is);
+    if (window.PANELEK) window.PANELEK.kart(r, k, dugme, waDugme);
     return k;
   }
 
@@ -236,6 +241,7 @@
       var yeniKart = kart(v.randevu, k.dataset.tarihli === "1");
       yeniKart.dataset.tarihli = k.dataset.tarihli;
       k.replaceWith(yeniKart);
+      if (yeni === "Geldi" && window.PANELEK && !v.randevu.odenen && !v.randevu.paket) window.PANELEK.ucretAc(yeniKart, v.randevu);
       bekleyenSay();
     }).catch(function (h) {
       if (pencere) pencere.close();
@@ -284,6 +290,7 @@
       oz.appendChild(el("span", null, aktif.length + " randevu"));
       var bekleyen = v.randevular.filter(function (r) { return r.durum === "Talep"; }).length;
       if (bekleyen) oz.appendChild(el("span", null, bekleyen + " onay bekliyor"));
+      (v.kapali || []).forEach(function (c) { kutu.appendChild(window.PANELEK.kapaliKart(c, gunYukle)); });
       if (!v.randevular.length) { kutu.appendChild(el("p", "bos-kutu", "Bu gün için randevu yok.")); return; }
       v.randevular.forEach(function (r) { kutu.appendChild(kart(r, false)); });
     }).catch(function (h) { kutu.innerHTML = ""; kutu.appendChild(el("p", "bos-kutu", h.message || "Bağlantı kurulamadı.")); });
@@ -319,8 +326,9 @@
       if (!aralik) sec.appendChild(el("option", null, "(Salon bu gün kapalı)")).disabled = true;
       for (var d = bas; d + sure <= son; d += S.randevuAraligiDk) {
         var n = dolu.filter(function (r) { var rb = dk(r.saat); return (!r.uzman || r.uzman === uzman) && rb < d + sure && d < rb + Number(r.sure); }).length;
-        var o = el("option", null, ss(d) + (n >= kapasite ? "  (dolu)" : ""));
-        o.value = ss(d); o.dataset.dolu = n >= kapasite ? "1" : "";
+        var kapali = (v.kapali || []).some(function (c) { return (!c.uzman || c.uzman === uzman) && d < dk(c.saatBit) && dk(c.saatBas) < d + sure; });
+        var o = el("option", null, ss(d) + (kapali ? "  (kapalı)" : n >= kapasite ? "  (dolu)" : ""));
+        o.value = ss(d); o.dataset.dolu = kapali || n >= kapasite ? "1" : "";
         sec.appendChild(o);
       }
       var ilkBos = Array.prototype.find.call(sec.options, function (o) { return o.value && !o.dataset.dolu; });
@@ -361,7 +369,7 @@
     if (hata) return;
     var zorla = false;
     if (secenek.dataset.dolu) {
-      if (!confirm("Bu saat dolu görünüyor. Yine de eklensin mi?")) return;
+      if (!confirm("Bu saat dolu veya kapalı görünüyor. Yine de eklensin mi?")) return;
       zorla = true;
     }
     var g = grup(), k = kalem();
@@ -378,6 +386,11 @@
     }).catch(function (h) { $("yHata").textContent = h.message || "Kaydedilemedi."; })
       .then(function () { f.classList.remove("yukleniyor"); });
   });
+
+  // Ek bölümlerin (yonetim-ek.js) kullandığı ortak işlevler
+  window.PANEL = { $: $, el: el, api: api, bildir: bildir, kart: kart, anahtar: anahtar, bugunAnahtar: bugunAnahtar, tarihNesne: tarihNesne,
+    tarihYaz: tarihYaz, tarihSaatYaz: tarihSaatYaz, gunEkle: gunEkle, ss: ss, waNumara: waNumara, telAnahtar: telAnahtar,
+    AY_ADI: AY_ADI, UZMAN_ADI: UZMAN_ADI, acikMi: function () { return !$("panel").hidden; } };
 
   kalemDoldur();
   if (sifre) panelAc(); else girisGoster();

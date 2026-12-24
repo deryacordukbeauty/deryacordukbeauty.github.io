@@ -63,6 +63,28 @@
     .gecmis li span:last-child { color: var(--gri); white-space: nowrap; }
     .musteri-ipucu { font-size: .85rem; background: #EEF4E9; border-radius: var(--r); padding: .55rem .7rem; margin: -.6rem 0 1.1rem; }
     .musteri-ipucu:empty { display: none; }
+    [hidden] { display: none !important; }
+    .ikili { display: flex; gap: .4rem; margin-bottom: .8rem; } .ikili .sekme { flex: 1; }
+    .y-alt { font-size: 1.15rem; margin: 1.3rem 0 .6rem; color: var(--zeytin); }
+    .toplamlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: 1rem; }
+    .toplamlar div { background: #fff; border: 1px solid var(--cizgi); border-radius: var(--r); padding: .7rem .8rem; }
+    .toplamlar div:first-child { grid-column: 1 / -1; background: var(--zeytin); color: var(--fildisi); }
+    .toplamlar small, .toplamlar b { display: block; } .toplamlar div:first-child b { font-size: 1.6rem; }
+    .dokum { list-style: none; margin: 0; padding: 0 .9rem; background: #fff; border: 1px solid var(--cizgi); border-radius: var(--r); }
+    .dokum li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; font-size: .9rem; } .dokum li + li { border-top: 1px solid var(--cizgi); }
+    .acilir { margin-bottom: 1rem; } .acilir summary, .fiyat-grup summary { padding: .8rem 1rem; background: #fff; border: 1px solid var(--cizgi); border-radius: var(--r); font-weight: 600; font-size: .9rem; cursor: pointer; }
+    .odeme { margin-top: .8rem; padding: .9rem; background: var(--fildisi); border-radius: var(--r); font-size: .88rem; }
+    .odeme input { width: 100%; margin-top: .4rem; padding: .7rem .8rem; border: 1px solid var(--cizgi); border-radius: var(--r); background: #fff; font: 600 1.1rem var(--govde); }
+    .odeme > .btn { margin-top: .6rem; letter-spacing: .02em; text-transform: none; line-height: 1.3; }
+    .cubuk { height: 6px; background: var(--krem); border-radius: 3px; overflow: hidden; margin: .5rem 0; } .cubuk i { display: block; height: 100%; background: var(--altin); }
+    .kapali { background: repeating-linear-gradient(135deg, #fff 0 10px, #F3EFE6 10px 20px); }
+    .menu-liste button { display: block; width: 100%; text-align: left; padding: 1rem 1.1rem; margin-bottom: .6rem; background: #fff; border: 1px solid var(--cizgi); border-left: 4px solid var(--altin); border-radius: var(--r); color: var(--metin); font: 400 .95rem var(--govde); cursor: pointer; }
+    .menu-liste small { display: block; color: var(--gri); margin-top: .15rem; }
+    .kutucuk { display: flex; align-items: center; gap: .6rem; margin-bottom: 1.1rem; font-size: .92rem; } .kutucuk input { width: 20px; height: 20px; }
+    .fiyat-grup { margin-bottom: .5rem; }
+    .f-satir { display: grid; grid-template-columns: 1fr 84px 84px; gap: .5rem; align-items: center; padding: .4rem .3rem; font-size: .88rem; }
+    .f-satir input { width: 100%; padding: .55rem; border: 1px solid var(--cizgi); border-radius: var(--r); background: #fff; font: 500 1rem var(--govde); text-align: right; }
+    .f-bas { font-size: .76rem; color: var(--gri); text-align: right; padding-bottom: 0; }
   </style>
 </head>
 <body>
@@ -97,7 +119,9 @@
       <button class="sekme" data-sekme="takvim" type="button">Takvim</button>
       <button class="sekme" data-sekme="yarin" type="button">Hatırlat<span class="rozet" id="yarinSayi" hidden>0</span></button>
       <button class="sekme" data-sekme="yeni" type="button">+ Yeni</button>
-      <button class="sekme" data-sekme="belgeler" type="button">Belgeler</button>
+      <button class="sekme" data-sekme="kasa" type="button">Kasa</button>
+      <button class="sekme" data-sekme="paketler" type="button">Paketler</button>
+      <button class="sekme" data-sekme="diger" type="button">Diğer</button>
     </div>
 
     <section data-bolum="bekleyen">
@@ -182,6 +206,110 @@
       </form>
     </section>
 
+    <section data-bolum="kasa" hidden>
+      <h2 class="gun-baslik">Kasa</h2>
+      <div class="ikili"><button class="sekme" data-kasa="gun" type="button">Günlük</button><button class="sekme" data-kasa="ay" type="button">Aylık</button></div>
+      <div class="gun-bar">
+        <button type="button" id="kasaOnceki" aria-label="Önceki dönem">‹</button>
+        <input type="date" id="kasaTarih" aria-label="Kasa tarihi">
+        <button type="button" id="kasaSonraki" aria-label="Sonraki dönem">›</button>
+      </div>
+      <h3 class="y-alt" id="kasaBaslik"></h3>
+      <details class="acilir" id="kasaForm">
+        <summary>+ Randevusuz tahsilat ekle</summary>
+        <div class="y-form">
+          <div class="alan"><label for="kHizmet">Hizmet</label><select id="kHizmet" data-ekler="1"></select></div>
+          <div class="alan"><label for="kAd">Müşteri <span class="ince">(isteğe bağlı)</span></label><input id="kAd"></div>
+          <div class="alan"><label for="kAciklama">Açıklama <span class="ince">(isteğe bağlı)</span></label><input id="kAciklama"></div>
+        </div>
+      </details>
+      <div id="kasaIcerik"></div>
+      <p class="kucuk-not">Kasa yalnız kendi takibiniz içindir, fiş veya fatura yerine geçmez.</p>
+    </section>
+
+    <section data-bolum="paketler" hidden>
+      <h2 class="gun-baslik">Seans paketleri</h2>
+      <details class="acilir" id="paketKutu">
+        <summary>+ Yeni paket</summary>
+        <form class="y-form" id="paketForm" novalidate>
+          <div class="alan"><label for="pHizmet">Hizmet</label><select id="pHizmet"></select></div>
+          <div class="alan-cift">
+            <div class="alan"><label for="pAd">Ad Soyad</label><input id="pAd"></div>
+            <div class="alan"><label for="pTel">Telefon</label><input id="pTel" type="tel" inputmode="tel" placeholder="05XX XXX XX XX"></div>
+          </div>
+          <div class="alan-cift">
+            <div class="alan"><label for="pSeans">Seans sayısı</label><input id="pSeans" type="number" min="1" max="50" inputmode="numeric"></div>
+            <div class="alan"><label for="pUcret">Paket ücreti (TL)</label><input id="pUcret" inputmode="decimal"></div>
+          </div>
+          <div class="alan"><label for="pNot">Not <span class="ince">(isteğe bağlı)</span></label><input id="pNot"></div>
+          <p class="hata" id="pHata"></p>
+          <button class="btn btn-tam" type="submit">Paketi Kaydet</button>
+        </form>
+      </details>
+      <div class="alan"><input id="paketAra" type="search" placeholder="Ad veya telefonla ara" aria-label="Paketlerde ara"></div>
+      <div id="paketListe"></div>
+    </section>
+
+    <section data-bolum="diger" hidden>
+      <h2 class="gun-baslik">Diğer</h2>
+      <div class="menu-liste">
+        <button type="button" data-git="kapat"><b>Saat ve gün kapatma</b><small>İzin, bayram, öğle arası</small></button>
+        <button type="button" data-git="fiyatlar"><b>Fiyatlar</b><small>Sitedeki fiyatları değiştir</small></button>
+        <button type="button" data-git="gelmeyenler"><b>Uzun süredir gelmeyenler</b><small>Müşteri listesi ve ileti izni</small></button>
+        <button type="button" data-git="yorum"><b>Google yorum bağlantısı</b><small>Yorum isteme düğmesi için</small></button>
+        <button type="button" data-git="belgeler"><b>Belgeler</b><small>Konsültasyon formu</small></button>
+      </div>
+    </section>
+
+    <section data-bolum="kapat" hidden>
+      <h2 class="gun-baslik">Saat ve gün kapatma</h2>
+      <p class="kucuk-not">Kapattığınız saatlere siteden randevu alınamaz. Birden fazla gün seçerseniz aynı saatler her gün kapanır.</p>
+      <form class="y-form" id="kapatForm" novalidate>
+        <div class="alan"><label for="cUzman">Kim için</label>
+          <select id="cUzman"><option value="">Salonun tamamı</option><option value="tirnak">Tırnak uzmanı</option><option value="estetisyen">Estetisyen</option></select></div>
+        <div class="alan-cift">
+          <div class="alan"><label for="cIlk">İlk gün</label><input id="cIlk" type="date"></div>
+          <div class="alan"><label for="cSon">Son gün</label><input id="cSon" type="date"></div>
+        </div>
+        <label class="kutucuk"><input id="cTum" type="checkbox"> Tüm gün kapalı</label>
+        <div class="alan-cift" id="cSaatler">
+          <div class="alan"><label for="cBas">Başlangıç</label><select id="cBas"></select></div>
+          <div class="alan"><label for="cBit">Bitiş</label><select id="cBit"></select></div>
+        </div>
+        <div class="alan"><label for="cAciklama">Açıklama <span class="ince">(yalnız siz görürsünüz)</span></label><input id="cAciklama" placeholder="Öğle arası, izin, bayram"></div>
+        <p class="hata" id="cHata"></p>
+        <button class="btn btn-tam" type="submit">Kapat</button>
+      </form>
+      <div id="cEtkilenen"></div>
+      <h3 class="y-alt">Kapalı olanlar</h3>
+      <div id="kapaliListe"></div>
+    </section>
+
+    <section data-bolum="fiyatlar" hidden>
+      <h2 class="gun-baslik">Fiyatlar</h2>
+      <p class="kucuk-not" id="fiyatNot"></p>
+      <div id="fiyatListe"></div>
+      <button class="btn btn-tam" type="button" id="fiyatKaydet">Değişen Fiyatları Yayınla</button>
+      <p class="kucuk-not">Fiyat listesi görseli ve paylaşılmış gönderiler buradan değişmez.</p>
+    </section>
+
+    <section data-bolum="gelmeyenler" hidden>
+      <h2 class="gun-baslik">Uzun süredir gelmeyenler</h2>
+      <div class="alan"><label for="gGun">Son ziyaretin üstünden geçen süre</label>
+        <select id="gGun"><option value="30">En az 1 ay</option><option value="60" selected>En az 2 ay</option><option value="90">En az 3 ay</option><option value="180">En az 6 ay</option></select></div>
+      <p class="kucuk-not">İleri tarihli randevusu olanlar listelenmez. Davet veya kampanya mesajı yalnız yazılı ileti izni verenlere gönderilir, bu yüzden mesaj düğmesi izni olanlarda çıkar.</p>
+      <div id="gelmeyenListe"></div>
+    </section>
+
+    <section data-bolum="yorum" hidden>
+      <h2 class="gun-baslik">Google yorum bağlantısı</h2>
+      <p class="kucuk-not">Google İşletme Profili doğrulanınca "Yorum iste" bölümündeki bağlantıyı buraya yapıştırın. Kaydedince "Geldi" işaretli randevularda "Yorum iste" düğmesi çıkar.</p>
+      <form class="y-form" id="yorumForm" novalidate>
+        <div class="alan"><label for="yorumLink">Bağlantı</label><input id="yorumLink" type="url" inputmode="url" placeholder="https://g.page/r/.../review"></div>
+        <button class="btn btn-tam" type="submit">Kaydet</button>
+      </form>
+    </section>
+
     <section data-bolum="belgeler" hidden>
       <h2 class="gun-baslik">Belgeler</h2>
       <p class="kucuk-not">Salonda basılıp kullanılan boş formlar. Doldurulmuş formlar buraya yüklenmez, kâğıt olarak saklanır.</p>
@@ -198,6 +326,8 @@
 </div>
 
 <script src="ayarlar.js"></script>
+<script src="fiyat.js"></script>
 <script src="yonetim.js"></script>
+<script src="yonetim-ek.js"></script>
 </body>
 </html>
