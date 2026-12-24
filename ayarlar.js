@@ -1,5 +1,5 @@
 /*
-  DERYA ÇÖRDÜK GÜZELLİK MERKEZİ: SİTE AYARLARI
+  DERYA ÇÖRDÜK GÜZELLİK SALONU: SİTE AYARLARI
   ---------------------------------------------
   Sitedeki bütün bilgiler bu dosyadan okunur. Fiyat, süre, telefon,
   çalışma saati veya kampanya değişince yalnız burayı düzenleyin,
@@ -13,7 +13,7 @@
 
 window.SALON = {
   ad: "Derya Çördük",
-  altAd: "Güzellik Merkezi",
+  altAd: "Güzellik Salonu",
   slogan: "Randevulu, kişiye özel güzellik ve bakım",
 
   iletisim: {

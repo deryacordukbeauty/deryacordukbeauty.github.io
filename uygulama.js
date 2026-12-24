@@ -29,7 +29,7 @@
 
   var wa = "https://wa.me/" + S.iletisim.whatsapp;
   var linkler = {
-    whatsapp: wa + "?text=" + encodeURIComponent("Merhaba, Derya Çördük Güzellik Merkezi hakkında bilgi almak istiyorum."),
+    whatsapp: wa + "?text=" + encodeURIComponent("Merhaba, Derya Çördük Güzellik Salonu hakkında bilgi almak istiyorum."),
     instagram: "https://instagram.com/" + S.iletisim.instagram,
     instagramDm: "https://ig.me/m/" + S.iletisim.instagram,
     tel: "tel:" + S.iletisim.telefon.replace(/[^\d+]/g, ""),

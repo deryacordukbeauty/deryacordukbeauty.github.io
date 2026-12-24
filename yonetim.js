@@ -117,7 +117,7 @@
       is.appendChild(a);
     }
     var onayMesaj = "Merhaba " + r.ad + ", randevunuz onaylanmıştır.\n\n" + tarihYaz(r.tarih) + ", saat " + r.saat + "\n" + r.hizmet +
-      "\n\nDerya Çördük Güzellik Merkezi, Zeytinalanı, Urla (Güzelbahçe yolu üzeri)\n" + S.iletisim.haritaLinki +
+      "\n\nDerya Çördük Güzellik Salonu, Zeytinalanı, Urla (Güzelbahçe yolu üzeri)\n" + S.iletisim.haritaLinki +
       "\n\nDeğişiklik veya iptal için lütfen en az 24 saat önce haber veriniz. Görüşmek üzere.";
     if (r.durum === "Talep") {
       dugme("Onayla", "ana", function () { durum(r, "Onaylandı", k, onayMesaj); });
@@ -131,7 +131,7 @@
       dugme("İptal", "tehlike", function () { if (confirm("Randevu iptal edilsin mi?")) durum(r, "İptal", k); });
       waDugme(r.hatirlatma ? "Tekrar hatırlat" : "Hatırlat",
         "Merhaba " + r.ad + ", " + tarihYaz(r.tarih) + " saat " + r.saat + " " + r.hizmet +
-        " randevunuzu hatırlatmak isteriz. Katılımınızı teyit edebilir misiniz?\n\nDerya Çördük Güzellik Merkezi, Zeytinalanı, Urla\n" + S.iletisim.haritaLinki,
+        " randevunuzu hatırlatmak isteriz. Katılımınızı teyit edebilir misiniz?\n\nDerya Çördük Güzellik Salonu, Zeytinalanı, Urla\n" + S.iletisim.haritaLinki,
         r.hatirlatma ? "" : "ana-ikincil", function () { hatirlatildi(r, k); });
     } else {
       dugme("Geri al", "", function () { durum(r, r.kaynak === "Web sitesi" && r.durum === "İptal" ? "Talep" : "Onaylandı", k); });
