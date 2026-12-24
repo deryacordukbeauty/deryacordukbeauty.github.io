@@ -3,6 +3,7 @@
   var S = window.SALON, API = S.randevuSistemi;
   var GUN_ADI = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
   var AY_ADI = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  var UZMAN_ADI = { tirnak: "Tırnak uzmanı", estetisyen: "Estetisyen" };
   var ANAHTAR = "dc_yonetim";
   var sifre = localStorage.getItem(ANAHTAR) || "";
   var seciliGun = bugunAnahtar();
@@ -97,7 +98,7 @@
     ust.appendChild(el("span", "r-durum", r.durum));
     k.appendChild(ust);
     k.appendChild(el("p", "r-ad", r.ad));
-    k.appendChild(el("p", "r-detay", r.hizmet + " · " + r.sure + " dk"));
+    k.appendChild(el("p", "r-detay", r.hizmet + " · " + r.sure + " dk" + (r.uzman ? " · " + (UZMAN_ADI[r.uzman] || r.uzman) : "")));
     var d = el("p", "r-detay");
     if (r.telefon) {
       var a = el("a", null, r.telefon); a.href = "tel:" + r.telefon.replace(/[^\d+]/g, ""); d.appendChild(a);
@@ -308,7 +309,7 @@
     if (!tarih || !sifre) return;
     var aralik = S.calismaSaatleri[tarihNesne(tarih).getDay()];
     var bas = aralik ? dk(aralik[0]) : dk("09:00"), son = aralik ? dk(aralik[1]) : dk("18:00");
-    var sure = kalem().sure, onceki = sec.dataset.secili;
+    var sure = kalem().sure, uzman = grup().uzman || "estetisyen", onceki = sec.dataset.secili;
     sec.appendChild(el("option", null, "Yükleniyor..."));
     api({ islem: "liste", baslangic: tarih, bitis: tarih }).then(function (v) {
       if (no !== saatIstek) return;
@@ -317,7 +318,7 @@
       sec.innerHTML = "";
       if (!aralik) sec.appendChild(el("option", null, "(Salon bu gün kapalı)")).disabled = true;
       for (var d = bas; d + sure <= son; d += S.randevuAraligiDk) {
-        var n = dolu.filter(function (r) { var rb = dk(r.saat); return rb < d + sure && d < rb + Number(r.sure); }).length;
+        var n = dolu.filter(function (r) { var rb = dk(r.saat); return (!r.uzman || r.uzman === uzman) && rb < d + sure && d < rb + Number(r.sure); }).length;
         var o = el("option", null, ss(d) + (n >= kapasite ? "  (dolu)" : ""));
         o.value = ss(d); o.dataset.dolu = n >= kapasite ? "1" : "";
         sec.appendChild(o);

@@ -17,7 +17,18 @@
   }
   function tl(fiyat) {
     if (fiyat == null) return "Bilgi alınız";
-    return fiyat.toLocaleString("tr-TR") + " ₺";
+    return fiyat.toLocaleString("tr-TR") + " TL";
+  }
+  // Açılış fiyatı, verilen güne kadar geçerlidir (gün verilmezse bugün)
+  function acilisVar(k, gun) { return k.acilis != null && !!S.acilisSonGun && (gun || tarihAnahtar(new Date())) <= S.acilisSonGun; }
+  function gecerli(k, gun) { return acilisVar(k, gun) ? k.acilis : k.fiyat; }
+  function ucretYaz(k, gun) { return tl(gecerli(k, gun)) + (acilisVar(k, gun) ? " (açılışa özel)" : ""); }
+  function kalemSure(k) { return k.sureMetni || sureYaz(k.sure); }
+  function tutarEl(k) {
+    var t = el("span", "fiyat-tutar");
+    if (acilisVar(k)) { var s = el("s", "fiyat-eski", k.fiyatMetni ? k.fiyatMetni + " TL" : tl(k.fiyat)); s.setAttribute("aria-label", "Güncel fiyat " + s.textContent); t.appendChild(s); }
+    t.appendChild(document.createTextNode(acilisVar(k) || !k.fiyatMetni ? tl(gecerli(k)) : k.fiyatMetni + " TL"));
+    return t;
   }
   function sureYaz(dk) {
     if (dk < 60) return dk + " dk";
@@ -46,13 +57,13 @@
 
   // Hizmet kartları
   S.hizmetler.forEach(function (h, i) {
-    var fiyatlar = h.kalemler.map(function (k) { return k.fiyat; }).filter(function (f) { return f != null; });
+    var fiyatlar = h.kalemler.map(function (k) { return gecerli(k); }).filter(function (f) { return f != null; });
     var kart = el("article", "kart");
     kart.appendChild(el("span", "kart-no", String(i + 1).padStart(2, "0")));
     kart.appendChild(el("h3", null, h.kategori));
     kart.appendChild(el("p", null, h.ozet));
     var alt = el("div", "kart-alt");
-    alt.appendChild(el("span", null, fiyatlar.length ? Math.min.apply(null, fiyatlar).toLocaleString("tr-TR") + " ₺'den başlayan" : "Bilgi alınız"));
+    alt.appendChild(el("span", null, fiyatlar.length ? Math.min.apply(null, fiyatlar).toLocaleString("tr-TR") + " TL'den başlayan" : "Bilgi alınız"));
     var a = el("a", null, "Randevu");
     a.href = "#randevu";
     a.addEventListener("click", function () { kategoriSec(h.kod); });
@@ -70,15 +81,30 @@
     h.kalemler.forEach(function (k, i) {
       var satir = el("div", "fiyat-satir");
       satir.appendChild(el("span", "fiyat-ad", k.ad));
-      var sag = el("span", "fiyat-sure", sureYaz(k.sure));
+      var sag = el("span", "fiyat-sure", kalemSure(k));
       satir.appendChild(sag);
-      satir.appendChild(el("span", "fiyat-tutar", tl(k.fiyat)));
+      satir.appendChild(tutarEl(k));
       var b = el("button", "fiyat-sec", "Randevu al");
       b.type = "button";
       b.addEventListener("click", function () { kategoriSec(kod, i); location.hash = "randevu"; });
       satir.appendChild(b);
       t.appendChild(satir);
     });
+    if (h.ekler) {
+      t.appendChild(el("p", "fiyat-ek-baslik", "Ek hizmetler"));
+      t.appendChild(el("p", "fiyat-ek-not", "Tırnak randevunuza eklenir. İstediğinizi randevu formunun not alanına yazabilirsiniz."));
+      h.ekler.forEach(function (k) {
+        var satir = el("div", "fiyat-satir fiyat-ek");
+        satir.appendChild(el("span", "fiyat-ad", k.ad));
+        satir.appendChild(el("span", "fiyat-sure", k.not || ""));
+        satir.appendChild(tutarEl(k));
+        t.appendChild(satir);
+      });
+    }
+    if (h.kalemler.concat(h.ekler || []).some(function (k) { return acilisVar(k); })) {
+      var g = S.acilisSonGun.split("-");
+      t.appendChild(el("p", "fiyat-ek-not", "Açılış fiyatları " + +g[2] + " " + AY_ADI[+g[1] - 1] + " " + g[0] + " tarihine kadarki randevularda geçerlidir."));
+    }
   }
   S.hizmetler.forEach(function (h) {
     var s = el("button", "sekme", h.kategori);
@@ -90,6 +116,7 @@
 
   // Kampanyalar
   S.kampanyalar.forEach(function (k) {
+    if (k.sonGun && tarihAnahtar(new Date()) > k.sonGun) return;
     var d = el("article", "kampanya");
     d.appendChild(el("span", "kampanya-etiket", k.etiket));
     d.appendChild(el("h3", null, k.baslik));
@@ -122,7 +149,7 @@
     var h = seciliHizmet().grup;
     fHiz.innerHTML = "";
     h.kalemler.forEach(function (k, i) {
-      var o = el("option", null, k.ad + " · " + sureYaz(k.sure) + " · " + tl(k.fiyat));
+      var o = el("option", null, k.ad + " · " + kalemSure(k) + " · " + tl(gecerli(k)));
       o.value = i; fHiz.appendChild(o);
     });
     fHiz.value = index || 0;
@@ -130,7 +157,7 @@
   }
   function hizmetDegisti() {
     var k = seciliHizmet().kalem;
-    $("hizmetOzet").textContent = "Süre: " + sureYaz(k.sure) + "   ·   Ücret: " + tl(k.fiyat);
+    $("hizmetOzet").textContent = "Süre: " + kalemSure(k) + "   ·   Ücret: " + ucretYaz(k, secim.tarih ? tarihAnahtar(secim.tarih) : null);
     saatleriGoster();
   }
   function kategoriSec(kod, index) { fKat.value = kod; kalemleriDoldur(index); }
@@ -155,7 +182,7 @@
         this.classList.add("secili");
         secim.tarih = new Date(this.dataset.tarih);
         secim.saat = null;
-        saatleriGoster();
+        hizmetDegisti();
       });
       kutu.appendChild(b);
     }
@@ -179,7 +206,7 @@
   function uygunSaatler(tarih, dolu) {
     var aralik = S.calismaSaatleri[tarih.getDay()];
     if (!aralik) return [];
-    var sure = seciliHizmet().kalem.sure;
+    var sure = seciliHizmet().kalem.sure, uzman = seciliHizmet().grup.uzman || "estetisyen";
     var bas = dkCevir(aralik[0]), son = dkCevir(aralik[1]);
     var simdi = new Date(), liste = [];
     var bugunMu = tarih.toDateString() === simdi.toDateString();
@@ -187,7 +214,7 @@
     for (var d = bas; d + sure <= son; d += S.randevuAraligiDk) {
       if (d < enErken) continue;
       if (dolu) {
-        var cakisan = dolu.dolu.filter(function (r) { var rb = dkCevir(r.bas); return rb < d + sure && d < rb + r.sure; }).length;
+        var cakisan = dolu.dolu.filter(function (r) { var rb = dkCevir(r.bas); return (!r.uzman || r.uzman === uzman) && rb < d + sure && d < rb + r.sure; }).length;
         if (cakisan >= dolu.kapasite) continue;
       }
       liste.push(ssYaz(d));
@@ -249,13 +276,13 @@
     if (hata) return;
 
     var h = seciliHizmet(), tarih = secim.tarih, saat = secim.saat;
-    var ozet = [["Hizmet", h.kalem.ad], ["Tarih", tarihYaz(tarih)], ["Saat", saat], ["Ücret", tl(h.kalem.fiyat)], ["Ad Soyad", ad]];
+    var ozet = [["Hizmet", h.kalem.ad], ["Tarih", tarihYaz(tarih)], ["Saat", saat], ["Ücret", ucretYaz(h.kalem, tarihAnahtar(tarih))], ["Ad Soyad", ad]];
     var mesaj =
       "Merhaba, web sitesinden randevu talebi oluşturdum.\n\n" +
       "Hizmet: " + h.kalem.ad + " (" + h.grup.kategori + ")\n" +
       "Tarih: " + tarihYaz(tarih) + "\n" +
       "Saat: " + saat + "\n" +
-      "Süre: " + sureYaz(h.kalem.sure) + "\n" +
+      "Süre: " + kalemSure(h.kalem) + "\n" +
       "Ad Soyad: " + ad + "\n" +
       "Telefon: " + tel +
       (not ? "\nNot: " + not : "") +

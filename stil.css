@@ -90,10 +90,13 @@ em { font-style: italic; color: var(--altin); }
 .sekme { padding: .65rem 1.1rem; border: 1px solid var(--cizgi); background: transparent; border-radius: 40px; font: 500 .86rem var(--govde); cursor: pointer; color: var(--metin); }
 .sekme[aria-selected="true"] { background: var(--zeytin); border-color: var(--zeytin); color: var(--fildisi); }
 .fiyat-tablo { border-top: 1px solid var(--zeytin); }
-.fiyat-satir { display: grid; grid-template-columns: 1fr auto auto; gap: 1.5rem; align-items: baseline; padding: 1.15rem 0; border-bottom: 1px solid var(--cizgi); }
+.fiyat-satir { display: grid; grid-template-columns: 1fr minmax(90px, auto) 230px 100px; gap: 1.5rem; align-items: baseline; padding: 1.15rem 0; border-bottom: 1px solid var(--cizgi); }
 .fiyat-ad { font-weight: 500; }
 .fiyat-sure { font-size: .84rem; color: var(--gri); }
-.fiyat-tutar { font-family: var(--baslik); font-size: 1.45rem; font-weight: 600; color: var(--zeytin); min-width: 110px; text-align: right; }
+.fiyat-tutar { font-family: var(--baslik); font-size: 1.45rem; font-weight: 600; color: var(--zeytin); min-width: 110px; text-align: right; font-variant-numeric: lining-nums; }
+.fiyat-eski { font: 500 .9rem var(--govde); color: var(--gri); margin-right: .7rem; }
+.fiyat-ek-baslik { font-family: var(--baslik); font-size: 1.45rem; font-weight: 600; color: var(--zeytin); margin: 2rem 0 .2rem; }
+.fiyat-ek-not { font-size: .88rem; color: var(--gri); margin: 0; padding: .4rem 0; }
 .fiyat-sec { background: none; border: 0; color: var(--altin); font: 600 .72rem var(--govde); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; padding: 0; }
 
 /* Kampanyalar */
