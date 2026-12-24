@@ -142,6 +142,7 @@
     var bugun = new Date(); bugun.setHours(0, 0, 0, 0);
     for (var i = S.enErkenGunSonra; i <= S.enGecGunSonra; i++) {
       var t = new Date(bugun); t.setDate(bugun.getDate() + i);
+      if (S.ilkRandevuGunu && tarihAnahtar(t) < S.ilkRandevuGunu) continue;
       var b = el("button", "gun");
       b.type = "button";
       b.appendChild(el("small", null, GUN_KISA[t.getDay()]));

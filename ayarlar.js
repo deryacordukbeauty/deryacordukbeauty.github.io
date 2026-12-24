@@ -43,6 +43,8 @@ window.SALON = {
   randevuSistemi: "https://script.google.com/macros/s/AKfycbwe76M7sNuMYVfIOT-1fMyynKBlM2GPwB75gEht5PzCKfXr8aMWqcui_oi_lMUBvZn7jw/exec",
 
   randevuAraligiDk: 30,      // saat seçenekleri kaç dakikada bir
+  // Salonun açılış günü (yıl-ay-gün). Bundan önceki günlere sitede randevu verilmez.
+  ilkRandevuGunu: "2027-01-04",
   enErkenGunSonra: 0,        // 0 = bugün için de randevu alınabilir
   enGecGunSonra: 45,         // kaç gün ilerisine randevu alınabilir
 
