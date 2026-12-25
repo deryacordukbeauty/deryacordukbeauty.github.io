@@ -86,7 +86,7 @@ em { font-style: italic; color: var(--altin); }
 .kart a:hover { color: var(--fildisi); }
 
 /* Fiyat listesi */
-.sekmeler { display: flex; flex-wrap: wrap; gap: .5rem; margin: 2rem 0 1.5rem; }
+.sekmeler { display: flex; flex-wrap: wrap; gap: .5rem; margin: 2rem 0 1.5rem; scroll-margin-top: 86px; }
 .sekme { padding: .65rem 1.1rem; border: 1px solid var(--cizgi); background: transparent; border-radius: 40px; font: 500 .86rem var(--govde); cursor: pointer; color: var(--metin); }
 .sekme[aria-selected="true"] { background: var(--zeytin); border-color: var(--zeytin); color: var(--fildisi); }
 .fiyat-tablo { border-top: 1px solid var(--zeytin); }

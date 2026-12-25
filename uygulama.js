@@ -121,6 +121,16 @@
     $("fiyatSekmeleri").appendChild(s);
   });
   fiyatGoster(S.hizmetler[0].kod);
+  // DM yanıtlarındaki bağlantılar: #fiyat-lazer gibi bir adres o hizmetin fiyatlarını açar.
+  // Hizmet kodları (ayarlar.js, kod) değişirse Meta'daki otomatik yanıtlar da güncellenir.
+  function adrestenFiyat() {
+    var kod = location.hash.replace("#fiyat-", "");
+    if (kod === location.hash || !S.hizmetler.some(function (h) { return h.kod === kod; })) return;
+    fiyatGoster(kod);
+    $("fiyatSekmeleri").scrollIntoView({ behavior: "instant", block: "start" });
+  }
+  window.addEventListener("hashchange", adrestenFiyat);
+  window.addEventListener("load", adrestenFiyat);
 
   // Kampanyalar
   S.kampanyalar.forEach(function (k) {
