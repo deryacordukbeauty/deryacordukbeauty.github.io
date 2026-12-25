@@ -5,8 +5,7 @@
   çalışma saati veya kampanya değişince yalnız burayı düzenleyin,
   kaydedin, sayfayı yenileyin.
 
-  Fiyatlar şimdilik sitede "Bilgi alınız" olarak görünüyor (fiyat: null).
-  Fiyat göstermek için null yerine rakam yazın, örnek: fiyat: 1500
+  Fiyatı bilinmeyen hizmete fiyat: null yazılır, sitede "Bilgi alınız" görünür.
 
   Fiyatlar TL, süreler dakikadır.
 */
@@ -58,7 +57,7 @@ window.SALON = {
   kampanyalar: [
     {
       baslik: "Açılışa Özel Fiyatlar",
-      metin: "Protez tırnak, manikür, pedikür ve ek hizmetlerde açılış fiyatlarımız 31 Ocak 2027'ye kadar geçerli.",
+      metin: "Tırnak, manikür, pedikür, cilt bakımı, iğnesiz mezoterapi, lazer ve iğneli epilasyonda açılış fiyatlarımız 31 Ocak 2027'ye kadar geçerli.",
       etiket: "Açılışa özel",
       sonGun: "2027-01-31"
     },
@@ -69,7 +68,7 @@ window.SALON = {
     },
     {
       baslik: "Mezoterapi Kür Paketi",
-      metin: "İğnesiz saç veya cilt mezoterapisinde 6 seanslık kür paketi ile avantajlı fiyat.",
+      metin: "İğnesiz saç mezoterapisinde 5 seanslık kür paketi.",
       etiket: "Paket"
     },
     {
@@ -85,10 +84,18 @@ window.SALON = {
       kategori: "Cilt Bakımı",
       ozet: "Cilt analizine dayalı, cilt tipinize özel profesyonel bakım protokolleri.",
       kalemler: [
-        { ad: "Klasik Cilt Bakımı", sure: 60, fiyat: null },
-        { ad: "Derin Temizlik ve Nem Bakımı", sure: 75, fiyat: null },
-        { ad: "Leke Karşıtı Bakım", sure: 75, fiyat: null },
-        { ad: "Anti-Aging Bakım", sure: 90, fiyat: null }
+        { ad: "Klasik Cilt Bakımı", sure: 60, fiyat: 1700, acilis: 1000, not: "Derin temizlik" },
+        { ad: "Hydrafacial Cilt Bakımı", sure: 90, fiyat: 2000, acilis: 1500 },
+        { ad: "Akne Bakımı", sure: 60, fiyat: 2000, acilis: 1500 },
+        { ad: "Yosun Peeling", sure: 60, fiyat: 2500, acilis: 2000 },
+        { ad: "Leke Bakımı (tek seans)", sure: 60, fiyat: 3000, acilis: 2500, not: "Evde devam ürünü kullanımı gereklidir" },
+        { ad: "Hydrafacial Cilt Bakımı Paketi", sure: 90, fiyat: 4000, acilis: 3000, not: "Somon DNA iğnesiz mezoterapi ve cilt yenileme ile" },
+        { ad: "Cam Cilt Bakımı", sure: 60, fiyat: 3000, acilis: 2000 }
+      ],
+      ekBaslik: "Paket",
+      ekNot: "Paket için tek seans randevusu alıp not alanına yazabilirsiniz.",
+      ekler: [
+        { ad: "Leke Bakımı (4 seans)", fiyat: 10000, acilis: 9000 }
       ]
     },
     {
@@ -96,22 +103,49 @@ window.SALON = {
       kategori: "Lazer Epilasyon",
       ozet: "Cilt ve kıl tipine göre ayarlanan, konforlu ve kalıcı sonuç hedefleyen uygulama.",
       kalemler: [
-        { ad: "Lazer: Tüm Vücut", sure: 90, fiyat: null },
-        { ad: "Lazer: Bacak", sure: 45, fiyat: null },
-        { ad: "Lazer: Koltuk Altı", sure: 15, fiyat: null },
-        { ad: "Lazer: Genital Bölge", sure: 20, fiyat: null },
-        { ad: "Lazer: Yüz", sure: 15, fiyat: null },
-        { ad: "Lazer: Kol", sure: 30, fiyat: null }
+        { ad: "Lazer: Bıyık", sure: 15, fiyat: 400, acilis: 300 },
+        { ad: "Lazer: Çene", sure: 15, fiyat: 450, acilis: 350 },
+        { ad: "Lazer: Komple Yüz", sure: 30, fiyat: 1000, acilis: 750 },
+        { ad: "Lazer: Boyun", sure: 15, fiyat: 600, acilis: 450 },
+        { ad: "Lazer: Koltuk Altı", sure: 15, fiyat: 800, acilis: 600 },
+        { ad: "Lazer: Yarım Kol", sure: 30, fiyat: 1000, acilis: 750 },
+        { ad: "Lazer: Tüm Kol", sure: 30, fiyat: 1500, acilis: 1100 },
+        { ad: "Lazer: El Üstü", sure: 15, fiyat: 450, acilis: 350 },
+        { ad: "Lazer: Göbek Çizgisi", sure: 15, fiyat: 600, acilis: 450 },
+        { ad: "Lazer: Göğüs", sure: 30, fiyat: 1800, acilis: 1350 },
+        { ad: "Lazer: Kalça", sure: 30, fiyat: 1300, acilis: 950 },
+        { ad: "Lazer: Bikini", sure: 30, fiyat: 1800, acilis: 1350 },
+        { ad: "Lazer: Yarım Bacak", sure: 30, fiyat: 1700, acilis: 1250 },
+        { ad: "Lazer: Tüm Bacak", sure: 45, fiyat: 2800, acilis: 2100 },
+        { ad: "Lazer: Tüm Vücut", sure: 90, fiyat: 7500, acilis: 5500 }
+      ],
+      ekBaslik: "4 seanslık paketler",
+      ekNot: "Paket için bölgenizden ilk seans randevusunu alıp not alanına paket istediğinizi yazabilirsiniz.",
+      ekler: [
+        { ad: "Bıyık (4 seans)", fiyat: 1600, acilis: 1050 },
+        { ad: "Çene (4 seans)", fiyat: 1800, acilis: 1250 },
+        { ad: "Komple Yüz (4 seans)", fiyat: 4000, acilis: 2700 },
+        { ad: "Koltuk Altı (4 seans)", fiyat: 3200, acilis: 2150 },
+        { ad: "Yarım Kol (4 seans)", fiyat: 4000, acilis: 2700 },
+        { ad: "Tüm Kol (4 seans)", fiyat: 6000, acilis: 3950 },
+        { ad: "El Üstü (4 seans)", fiyat: 1800, acilis: 1250 },
+        { ad: "Göbek Çizgisi (4 seans)", fiyat: 2400, acilis: 1600 },
+        { ad: "Göğüs (4 seans)", fiyat: 7200, acilis: 4850 },
+        { ad: "Kalça (4 seans)", fiyat: 5200, acilis: 3400 },
+        { ad: "Bikini (4 seans)", fiyat: 7200, acilis: 4850 },
+        { ad: "Yarım Bacak (4 seans)", fiyat: 6800, acilis: 4500 },
+        { ad: "Tüm Bacak (4 seans)", fiyat: 11200, acilis: 7550 },
+        { ad: "Tüm Vücut (4 seans)", fiyat: 30000, acilis: 19800 }
       ]
     },
     {
       kod: "igneli",
       kategori: "İğneli Epilasyon",
-      ozet: "Beyaz, sarı ve ince tüyler dahil her kıl tipinde kalıcı çözüm.",
+      ozet: "Beyaz, sarı ve ince tüyler dahil her kıl tipinde uygulanır. Ücret dakika üzerinden hesaplanır.",
       kalemler: [
-        { ad: "İğneli Epilasyon: 15 dk", sure: 15, fiyat: null },
-        { ad: "İğneli Epilasyon: 30 dk", sure: 30, fiyat: null },
-        { ad: "İğneli Epilasyon: 60 dk", sure: 60, fiyat: null }
+        { ad: "İğneli Epilasyon: 15 dk", sure: 15, fiyat: 1500, acilis: 900 },
+        { ad: "İğneli Epilasyon: 30 dk", sure: 30, fiyat: 3000, acilis: 1800 },
+        { ad: "İğneli Epilasyon: 60 dk", sure: 60, fiyat: 6000, acilis: 3600 }
       ]
     },
     {
@@ -119,10 +153,17 @@ window.SALON = {
       kategori: "Ağda",
       ozet: "Hijyenik koşullarda, bölgeye özel özenli ağda uygulaması.",
       kalemler: [
-        { ad: "Ağda: Yarım Bacak", sure: 30, fiyat: null },
-        { ad: "Ağda: Tüm Bacak", sure: 60, fiyat: null },
-        { ad: "Ağda: Koltuk Altı", sure: 20, fiyat: null },
-        { ad: "Ağda: Özel Bölge", sure: 30, fiyat: null }
+        { ad: "Ağda: Tüm Bacak", sure: 60, fiyat: 1500 },
+        { ad: "Ağda: Yarım Bacak", sure: 30, fiyat: 1000 },
+        { ad: "Ağda: Özel Bölge", sure: 30, fiyat: 1500 },
+        { ad: "Ağda: Koltuk Altı", sure: 20, fiyat: 750 },
+        { ad: "Ağda: Tüm Kol", sure: 30, fiyat: 1200 },
+        { ad: "Ağda: Yarım Kol", sure: 30, fiyat: 900 },
+        { ad: "Ağda: Yüz", sure: 30, fiyat: 1000 },
+        { ad: "Ağda: Bel", sure: 20, fiyat: 700 },
+        { ad: "Ağda: Göbek", sure: 20, fiyat: 700 },
+        { ad: "Ağda: Göğüs", sure: 20, fiyat: 500 },
+        { ad: "Ağda: Sırt", sure: 30, fiyat: 1000 }
       ]
     },
     {
@@ -165,9 +206,7 @@ window.SALON = {
       kategori: "Kirpik Lifting",
       ozet: "Kendi kirpiklerinize kalkık, dolgun ve bakımlı bir görünüm.",
       kalemler: [
-        { ad: "Kirpik Lifting", sure: 60, fiyat: null },
-        { ad: "Kirpik Lifting ve Boyama", sure: 75, fiyat: null },
-        { ad: "Kaş Laminasyonu", sure: 45, fiyat: null }
+        { ad: "Kirpik Lifting ve Boyama", sure: 60, fiyat: 750 }
       ]
     },
     {
@@ -175,8 +214,11 @@ window.SALON = {
       kategori: "İğnesiz Mezoterapi",
       ozet: "Saç ve cilt için iğne kullanmadan, aktif içeriklerin derinlemesine taşınması.",
       kalemler: [
-        { ad: "İğnesiz Cilt Mezoterapisi", sure: 45, fiyat: null },
-        { ad: "İğnesiz Saç Mezoterapisi", sure: 45, fiyat: null }
+        { ad: "Somon DNA Mezo Bakım", sure: 60, fiyat: 4000, acilis: 3000 },
+        { ad: "Kolajen Mezo Bakım", sure: 60, fiyat: 4000, acilis: 3000 },
+        { ad: "Anti-Aging", sure: 60, fiyat: 4000, acilis: 3000 },
+        { ad: "Leke Mezo Bakım", sure: 60, fiyat: 4000, acilis: 3000 },
+        { ad: "Saç Mezoterapisi (5 seans)", sure: 60, sureMetni: "seansı 60 dk", fiyat: 10000, acilis: 9000 }
       ]
     },
     {
@@ -184,9 +226,8 @@ window.SALON = {
       kategori: "Fön",
       ozet: "Özel gün, iş toplantısı veya günlük şıklık için profesyonel fön.",
       kalemler: [
-        { ad: "Fön: Kısa Saç", sure: 30, fiyat: null },
-        { ad: "Fön: Uzun Saç", sure: 45, fiyat: null },
-        { ad: "Dalgalı Fön", sure: 60, fiyat: null }
+        { ad: "Düz Fön", sure: 45, fiyat: 700, not: "Yıkama dahil" },
+        { ad: "Kırık Fön", sure: 60, fiyat: 1000, not: "Yıkama dahil" }
       ]
     }
   ]

@@ -65,7 +65,7 @@
     kart.appendChild(el("h3", null, h.kategori));
     kart.appendChild(el("p", null, h.ozet));
     var alt = el("div", "kart-alt");
-    alt.appendChild(el("span", null, fiyatlar.length ? Math.min.apply(null, fiyatlar).toLocaleString("tr-TR") + " TL'den başlayan" : "Bilgi alınız"));
+    alt.appendChild(el("span", null, fiyatlar.length === 1 ? tl(fiyatlar[0]) : fiyatlar.length ? Math.min.apply(null, fiyatlar).toLocaleString("tr-TR") + " TL'den başlayan" : "Bilgi alınız"));
     var a = el("a", null, "Randevu");
     a.href = "#randevu";
     a.addEventListener("click", function () { kategoriSec(h.kod); });
@@ -86,7 +86,9 @@
     t.innerHTML = "";
     h.kalemler.forEach(function (k, i) {
       var satir = el("div", "fiyat-satir");
-      satir.appendChild(el("span", "fiyat-ad", k.ad));
+      var adi = el("span", "fiyat-ad", k.ad);
+      if (k.not) adi.appendChild(el("small", "fiyat-not", k.not));
+      satir.appendChild(adi);
       var sag = el("span", "fiyat-sure", kalemSure(k));
       satir.appendChild(sag);
       satir.appendChild(tutarEl(k));
@@ -97,8 +99,8 @@
       t.appendChild(satir);
     });
     if (h.ekler) {
-      t.appendChild(el("p", "fiyat-ek-baslik", "Ek hizmetler"));
-      t.appendChild(el("p", "fiyat-ek-not", "Tırnak randevunuza eklenir. İstediğinizi randevu formunun not alanına yazabilirsiniz."));
+      t.appendChild(el("p", "fiyat-ek-baslik", h.ekBaslik || "Ek hizmetler"));
+      t.appendChild(el("p", "fiyat-ek-not", h.ekNot || "Tırnak randevunuza eklenir. İstediğinizi randevu formunun not alanına yazabilirsiniz."));
       h.ekler.forEach(function (k) {
         var satir = el("div", "fiyat-satir fiyat-ek");
         satir.appendChild(el("span", "fiyat-ad", k.ad));
